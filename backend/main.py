@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 from rotas.filmes import filmes_blueprint
+from rotas.cinema import cinema_blueprint
 
 
 app = Flask(__name__)
@@ -12,4 +13,5 @@ def get_autor():
     return jsonify("It is alive"), 200
 
 app.register_blueprint(filmes_blueprint)
+app.register_blueprint(cinema_blueprint)
 app.run("0.0.0.0", port=8000, debug=False)
