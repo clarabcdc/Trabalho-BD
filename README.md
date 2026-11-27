@@ -94,3 +94,19 @@ INSERT INTO filme (Titulo, Genero, Classificacao, Ano, Duracao, Sinopse, Poster,
     'Inglês',
     'Português'
 );
+
+
+CREATE TABLE cinema( 
+	ID_cinema SERIAL PRIMARY KEY,
+	Localizacao VARCHAR(100) NOT NULL
+);
+
+
+INSERT INTO cinema (localizacao)
+VALUES
+    ('Avenida Paulista - São Paulo/SP'),
+    ('Rua XV de Novembro - Curitiba/PR'),
+	('Alameda Rio Negro - Barueri/SP'),
+	('Rua Domingos Agostim - Tatuapé/SP'),
+    ('Avenida Beira-Mar - Fortaleza/CE');
+
