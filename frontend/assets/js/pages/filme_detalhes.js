@@ -51,6 +51,11 @@ function formatarHorario(horarioRaw) {
   return texto.length >= 5 ? texto.slice(0, 5) : texto;
 }
 
+function normalizarHorarioCompleto(horarioRaw) {
+  const texto = String(horarioRaw || '').trim();
+  return texto.length === 5 ? `${texto}:00` : texto;
+}
+
 /* =========================================
    1. RENDERIZA CABEÇALHO DO FILME
    ========================================= */
@@ -195,10 +200,11 @@ function renderizarSessoesPorCinemaESala() {
             .map((s) => {
               const horaFmt = formatarHorario(s.horario);
               const queryAssentos = new URLSearchParams({
-                id_filme: idFilmeAtual,
-                id_sala: sala.id_sala,
+                id_filme: String(idFilmeAtual),
+                id_cinema: String(cinema.id_cinema),
+                id_sala: String(sala.id_sala),
                 dia: normalizarDiaSessao(s.dia),
-                horario: s.horario,
+                horario: normalizarHorarioCompleto(s.horario),
               }).toString();
 
               return `
@@ -256,7 +262,6 @@ async function inicializar() {
     const filmeAtual = filmes.find((f) => Number(f.id_filme) === idFilmeAtual);
     renderizarHeroFilme(filmeAtual);
 
-    // Preenche dropdown de cinemas e restaura seleção vinda da página anterior
     mapaCinemas = new Map(cinemas.map((c) => [Number(c.id_cinema), c]));
     if (selectCinemaDetalhe) {
       cinemas.forEach((cinema) => {
@@ -270,7 +275,6 @@ async function inicializar() {
       }
     }
 
-    // Restaura seleção de formato vinda da página anterior
     if (selectFormatoDetalhe && filtroFormatoAtivo) {
       selectFormatoDetalhe.value = filtroFormatoAtivo;
     }
@@ -309,7 +313,6 @@ async function inicializar() {
       )
       .filter((s) => Number(s.id_filme) === idFilmeAtual);
 
-    // Posiciona no primeiro dia disponível caso hoje não tenha sessão
     if (sessoesDoFilme.length > 0) {
       const datasOrdenadas = sessoesDoFilme
         .map((s) => normalizarDiaSessao(s.dia))
@@ -331,7 +334,6 @@ async function inicializar() {
   }
 }
 
-// Eventos
 btnPrev?.addEventListener('click', () => {
   dataBaseInicio.setDate(dataBaseInicio.getDate() - 1);
   renderizarFaixaDatas();

@@ -1,12 +1,14 @@
-const API_URL = 'http://localhost:8000';
+import { listarFilmes } from '../services/filmesService.js';
+import { listarCinemas } from '../services/cinemaService.js';
+import { apiGet } from '../services/api.js';
 
 const params = new URLSearchParams(window.location.search);
 const sessao = {
-  id_filme: params.get('id_filme') || '1',
-  id_cinema: params.get('id_cinema') || '1',
-  id_sala: params.get('id_sala') || '1',
-  dia: params.get('dia') || '2026-12-16',
-  horario: params.get('horario') || '19:00:00'
+  id_filme: Number(params.get('id_filme')) || null,
+  id_cinema: Number(params.get('id_cinema')) || null,
+  id_sala: Number(params.get('id_sala')) || null,
+  dia: (params.get('dia') || '').split('T')[0],
+  horario: params.get('horario') || ''
 };
 
 const assentosSelecionados = new Set();
@@ -22,29 +24,73 @@ const SVG_POLTRONA = `
   </svg>
 `;
 
+function normalizarLista(res, chave) {
+  if (Array.isArray(res)) return res;
+  if (res && Array.isArray(res[chave])) return res[chave];
+  return [];
+}
+
 async function inicializar() {
+  if (!sessao.id_sala || !sessao.dia || !sessao.horario) {
+    document.getElementById('mapa-grid').innerHTML =
+      '<p class="text-muted">Sessão inválida ou não informada na URL. Volte e escolha um horário.</p>';
+    return;
+  }
+
   try {
-    const [resAssentos, resIngressos, resFilmes, resCinemas, resSalas] = await Promise.all([
-      fetch(`${API_URL}/assento?id_sala=${sessao.id_sala}`),
-      fetch(`${API_URL}/ingresso?id_sala=${sessao.id_sala}&dia=${sessao.dia}&horario=${sessao.horario}`),
-      fetch(`${API_URL}/filmes`),
-      fetch(`${API_URL}/cinema`),
-      fetch(`${API_URL}/sala`)
+    const queryIngresso = new URLSearchParams({
+      id_sala: String(sessao.id_sala),
+      dia: sessao.dia,
+      horario: sessao.horario
+    }).toString();
+
+    const [resAssentos, resIngressos, filmes, cinemas, resSalas] = await Promise.all([
+      apiGet(`/assento?id_sala=${sessao.id_sala}`).catch(() => []),
+      apiGet(`/ingresso?${queryIngresso}`).catch(() => []),
+      listarFilmes().catch(() => []),
+      listarCinemas().catch(() => []),
+      apiGet('/sala').catch(() => [])
     ]);
 
-    const assentos = await resAssentos.json();
-    const ingressos = await resIngressos.json();
-    const filmes = await resFilmes.json();
-    const cinemas = await resCinemas.json();
-    const salas = await resSalas.json();
+    const assentosRaw = normalizarLista(resAssentos, 'assentos');
+    const assentos = assentosRaw
+      .map((a) => (Array.isArray(a) ? { id_sala: a[0], numero: a[1] } : a))
+      .filter((a) => Number(a.id_sala) === sessao.id_sala);
 
-    const filme = filmes.find(f => String(f.id_filme) === String(sessao.id_filme)) || filmes[0];
-    const cinema = cinemas.find(c => String(c.id_cinema) === String(sessao.id_cinema)) || cinemas[0];
-    const sala = salas.find(s => String(s.id_sala) === String(sessao.id_sala)) || salas[0];
+    const ingressosRaw = normalizarLista(resIngressos, 'ingressos');
+    const ingressos = ingressosRaw.map((i) =>
+      Array.isArray(i)
+        ? { dia: i[4], horario: i[5], id_sala: i[6], numero_assento: i[7] }
+        : i
+    );
+
+    const salasRaw = normalizarLista(resSalas, 'salas');
+    const salas = salasRaw.map((s) =>
+      Array.isArray(s)
+        ? { id_sala: s[0], num_assentos: s[1], formato_exibicao: s[2], id_cinema: s[3] }
+        : s
+    );
+
+    const sala = salas.find((s) => Number(s.id_sala) === sessao.id_sala) || {};
+    const idCinemaReal = sessao.id_cinema || Number(sala.id_cinema);
+    sessao.id_cinema = idCinemaReal;
+
+    const cinema = cinemas.find((c) => Number(c.id_cinema) === idCinemaReal) || {};
+    const filme = filmes.find((f) => Number(f.id_filme) === sessao.id_filme) || null;
 
     preencherInfos(filme, cinema, sala);
 
-    const ocupados = new Set(ingressos.map(i => String(i.numero_assento).trim()));
+    const ocupados = new Set(
+      ingressos
+        .filter((i) => {
+          const mesmoDia = !i.dia || String(i.dia).split('T')[0] === sessao.dia;
+          const mesmoHorario = !i.horario || String(i.horario).slice(0, 5) === sessao.horario.slice(0, 5);
+          const mesmaSala = !i.id_sala || Number(i.id_sala) === sessao.id_sala;
+          return mesmoDia && mesmoHorario && mesmaSala;
+        })
+        .map((i) => String(i.numero_assento).trim())
+    );
+
     desenharMapa(assentos, ocupados);
   } catch (err) {
     console.error('Erro ao buscar dados da sessão:', err);
@@ -52,11 +98,11 @@ async function inicializar() {
 }
 
 function preencherInfos(filme, cinema, sala) {
-  const nomeCinema = cinema?.nome || 'BS Shopping Paulista';
-  const formato = sala?.formato_exibicao || '3D';
+  const nomeCinema = cinema?.nome || 'Cinema';
+  const formato = sala?.formato_exibicao || '2D';
   const hora = sessao.horario.slice(0, 5);
   const [, mes, dia] = sessao.dia.split('-');
-  const dataFmt = `${dia}/${mes}`;
+  const dataFmt = dia && mes ? `${dia}/${mes}` : sessao.dia;
 
   document.getElementById('top-cinema-sala').textContent = `${nomeCinema} - SALA ${sessao.id_sala} - ${formato}`;
   document.getElementById('top-dia').textContent = dataFmt;
@@ -65,8 +111,10 @@ function preencherInfos(filme, cinema, sala) {
   if (filme) {
     document.getElementById('resumo-poster').src = filme.poster;
     document.getElementById('resumo-titulo').textContent = filme.titulo;
-    document.getElementById('resumo-classificacao').textContent = filme.classificacao;
-    document.getElementById('resumo-audio').textContent = filme.audio;
+    document.getElementById('resumo-classificacao').textContent = filme.classificacao || '--';
+    document.getElementById('resumo-audio').textContent = filme.audio || '--';
+  } else {
+    document.getElementById('resumo-titulo').textContent = 'Filme não encontrado';
   }
 
   document.getElementById('resumo-formato').textContent = formato;
@@ -79,8 +127,13 @@ function desenharMapa(assentos, ocupados) {
   const grid = document.getElementById('mapa-grid');
   grid.innerHTML = '';
 
+  if (assentos.length === 0) {
+    grid.innerHTML = '<p class="text-muted">Nenhum assento cadastrado para esta sala.</p>';
+    return;
+  }
+
   const fileiras = {};
-  assentos.forEach(a => {
+  assentos.forEach((a) => {
     const raw = String(a.numero).trim();
     const match = raw.match(/^([A-Za-z]+|\d+)[-\s]?(\d+)$/);
     const chave = match ? match[1].toUpperCase() : 'A';
@@ -92,7 +145,7 @@ function desenharMapa(assentos, ocupados) {
 
   const chavesOrdenadas = Object.keys(fileiras).sort().reverse();
 
-  chavesOrdenadas.forEach(chave => {
+  chavesOrdenadas.forEach((chave) => {
     const row = document.createElement('div');
     row.className = 'fileira';
 
@@ -170,7 +223,7 @@ function atualizarResumo() {
 
 document.getElementById('btn-limpar').addEventListener('click', () => {
   assentosSelecionados.clear();
-  document.querySelectorAll('.poltrona--selecionada').forEach(el => {
+  document.querySelectorAll('.poltrona--selecionada').forEach((el) => {
     el.classList.remove('poltrona--selecionada');
     el.classList.add('poltrona--disponivel');
   });
