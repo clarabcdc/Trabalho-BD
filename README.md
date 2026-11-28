@@ -122,3 +122,15 @@ CREATE TABLE sala(
 INSERT INTO sala (num_assentos, formato_exibicao, id_cinema)
 VALUES (50, '3D', 1), (80, '2D', 2), (60, '2D', 3)
 
+
+CREATE TABLE sessao ( 
+	Dia DATE NOT NULL,
+	Horario TIME NOT NULL,
+	ID_filme INT NOT NULL,
+	ID_sala INT NOT NULL,
+	PRIMARY KEY(Dia, Horario, ID_sala),
+	FOREIGN KEY(ID_filme) REFERENCES filme(id_filme),
+	FOREIGN KEY(ID_sala) REFERENCES sala(id_sala)
+);
+
+
