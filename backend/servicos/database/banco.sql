@@ -38,7 +38,7 @@ CREATE TABLE mensalidade (
 
 CREATE TABLE cinema (
     id_cinema SERIAL PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL
+    nome VARCHAR(100) NOT NULL,
     localizacao VARCHAR(100) NOT NULL
 );
 

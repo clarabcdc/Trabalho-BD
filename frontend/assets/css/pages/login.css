@@ -12,3 +12,11 @@
   gap: 16px;
   width: 300px;
 }
+
+.login__redirect {
+  transition: background-color 0.2s;
+}
+
+.login__redirect:hover {
+  color: #c91c1c;
+}
