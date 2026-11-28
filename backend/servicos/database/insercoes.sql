@@ -44,12 +44,12 @@ INSERT INTO mensalidade (cod_clube, mes, ano, valor) VALUES
 -- ==========================================
 
 -- 5 cinemas (id_cinema 1 a 5)
-INSERT INTO cinema (localizacao) VALUES
-('Avenida Paulista - São Paulo/SP'),
-('Rua XV de Novembro - Curitiba/PR'),
-('Alameda Rio Negro - Barueri/SP'),
-('Rua Domingos Agostim - Tatuapé/SP'),
-('Avenida Beira-Mar - Fortaleza/CE');
+INSERT INTO cinema (nome, localizacao) VALUES
+('BS Shopping Paulista','Avenida Paulista - São Paulo/SP'),
+('BS Curitiba','Rua XV de Novembro - Curitiba/PR'),
+('BS Barueiri','Alameda Rio Negro - Barueri/SP'),
+('BS Shopping Tatuapé','Rua Domingos Agostim - Tatuapé/SP'),
+('BS Fortaleza','Avenida Beira-Mar - Fortaleza/CE');
 
 -- 5 funcionários (vinculados aos cinemas 1 a 5)
 INSERT INTO funcionario (cpf, funcao, id_cinema) VALUES

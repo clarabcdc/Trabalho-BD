@@ -21,7 +21,7 @@ export async function initHome() {
 
   if (filmes.length === 0) return;
 
-  // Seleciona os 3 primeiros filmes do banco para o carrossel (ex: IDs 1, 2 e 3)
+  // Seleciona os 3 primeiros filmes do banco para o carrossel
   const destaques = filmes.slice(0, 3);
   let slideAtual = 0;
 
@@ -82,7 +82,7 @@ export async function initHome() {
     }, 6000);
   }
 
-  // Exibe os filmes do banco na seção "Em Alta" (do ID 2 ao 7, como no seu layout)
+  // Exibe os filmes do banco na seção "Em Alta"
   if (trendingGrid) {
     const emAlta = filmes.filter((filme) => filme.id_filme !== 1);
 

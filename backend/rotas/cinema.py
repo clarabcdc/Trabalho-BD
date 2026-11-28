@@ -8,6 +8,10 @@ def get_cinemas():
     localizacao = request.args.get("localizacao", "")
     return jsonify(CinemaDatabase().get_cinemas(localizacao)), 200
 
+@cinema_blueprint.route("/cinema", methods=["GET"])
+def get_nome_cinemas():
+    return jsonify(CinemaDatabase().get_cinemas()), 200
+
 
 @cinema_blueprint.route("/cinema", methods=["POST"])
 def post_cinemas():

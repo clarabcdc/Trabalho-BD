@@ -21,6 +21,14 @@ class CinemaDatabase():
             
         return self.db.execute_select_all(query)
 
+    def get_nome_cinemas(self):
+            query = """
+                    SELECT id_cinema, nome FROM cinema
+                    ORDER BY nome
+                    """
+             
+            return self.db.execute_select_all(query)
+
 
 
     def post_cinemas(self, localizacao):

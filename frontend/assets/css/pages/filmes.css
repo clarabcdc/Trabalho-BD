@@ -1,0 +1,210 @@
+/* =========================================
+   TELA DE CATÁLOGO (filmes.html)
+   ========================================= */
+.filmes {
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.filmes__controles {
+  max-width: 820px;
+  margin: 0 auto 3rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Barra de busca */
+.busca-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.busca-wrapper__icon {
+  position: absolute;
+  left: 1.25rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+#busca {
+  width: 100%;
+  padding: 0.95rem 1.25rem 0.95rem 3.2rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: var(--fs-base);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+#busca::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+#busca:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-light);
+}
+
+/* Divisão 50% Esquerda (Cinema) / 50% Direita (Filtros) */
+.controles-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.controles-split__esquerda {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.controles-split__direita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+/* =========================================
+   CAIXA DE SELEÇÃO DE CINEMA (2 LINHAS)
+   ========================================= */
+.cinema-select-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #27272c 0%, #19191d 100%);
+  border: 1.5px solid rgba(224, 36, 36, 0.75);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.cinema-select-box:hover,
+.cinema-select-box:focus-within {
+  border-color: #ff4d4d;
+  box-shadow: 0 8px 24px rgba(224, 36, 36, 0.25);
+}
+
+.cinema-select-box.selecionado {
+  background: linear-gradient(90deg, rgba(168, 20, 20, 0.22) 0%, #1b1b20 100%);
+  border-color: #ff4d4d;
+}
+
+.cinema-select-box__pin {
+  flex-shrink: 0;
+  color: #ff4d4d;
+}
+
+.cinema-select-box__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.cinema-select-box__label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.cinema-select-box__valor {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nome do cinema em vermelho quando selecionado */
+.cinema-select-box.selecionado .cinema-select-box__valor {
+  color: #ff4d4d;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cinema-select-box__chevron {
+  flex-shrink: 0;
+  color: #ff4d4d;
+  transition: transform var(--transition-fast);
+}
+
+.cinema-select-box:focus-within .cinema-select-box__chevron {
+  transform: rotate(180deg);
+}
+
+/* Select invisível por cima de toda a caixa */
+.cinema-select-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cinema-select-overlay option {
+  background-color: #1c1c21;
+  color: #f4f4f5;
+}
+
+/* =========================================
+   BOTÕES DE FILTRO (METADE DIREITA)
+   ========================================= */
+.filtros__linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.filtros .botao {
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  border: 1px solid rgba(224, 36, 36, 0.55);
+  color: #e04f4f;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filtros .botao:hover {
+  background-color: rgba(224, 36, 36, 0.14);
+  color: #ff7b7b;
+}
+
+.filtros .botao.ativo {
+  background-color: var(--brand-red, #e02424);
+  border-color: var(--brand-red, #e02424);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(224, 36, 36, 0.35);
+}
+
+/* Responsivo para telas menores */
+@media (max-width: 720px) {
+  .controles-split {
+    grid-template-columns: 1fr;
+  }
+
+  .controles-split__direita {
+    align-items: flex-start;
+  }
+
+  .filtros__linha {
+    justify-content: flex-start;
+  }
+}
