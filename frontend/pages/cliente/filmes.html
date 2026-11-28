@@ -13,6 +13,28 @@
     <!-- Delimita posição da Header/NavBar -->
     <div id="header"></div>
 
+    <!-- Sessão: BARRA DE BUSCA -->
+    <main class="filmes">
+        <input type="text" id="busca" placeholder="O que você quer assistir hoje?">
+
+        <!-- Sessão: BOTÕES DE FILTRO -->
+        <div class="filtros">
+            <button class="botao" data-tipo="formato_exibicao" data-valor="2D">+ 2D</button>
+            <button class="botao" data-tipo="formato_exibicao" data-valor="3D">+ 3D</button>
+            <button class="botao" data-tipo="formato_exibicao" data-valor="VIP">+ VIP</button>
+            <button class="botao" data-tipo="classificacao" data-valor="Livre">+ Livre</button>
+            <button class="botao" data-tipo="classificacao" data-valor="14+">+ 14+</button>
+            <button class="botao" data-tipo="classificacao" data-valor="16+">+ 16+</button>
+            <button class="botao" data-tipo="classificacao" data-valor="18+">+ 18+</button>
+            <select id="cinema" class="botao">
+            <option value=null>Selecionar um Cinema</option>
+            </select>
+        </div>
+
+        <section id="resultado" class="grid"></section>
+    </main>
+
+<script type="module" src="../../assets/js/pages/filmes.js"></script>
 
 
     <!-- Renderiza a Header/NavBar -->

@@ -8,7 +8,9 @@ def get_filmes():
     titulo = request.args.get("titulo", "")
     genero = request.args.get("genero", "")
     classificacao = request.args.get("classificacao", "")
-    return jsonify(FilmesDatabase().get_filmes(titulo, genero, classificacao)), 200
+    formato = request.args.get("formato", "")
+    localizacao = request.args.get("localizacao", "")
+    return jsonify(FilmesDatabase().get_filmes(titulo, genero, classificacao, formato, localizacao)), 200
 
 
 @filmes_blueprint.route("/filmes", methods=["POST"])

@@ -5,9 +5,13 @@ class FilmesDatabase():
         # Se não vier um provider, cria um novo agora (evita conexões mortas)
         self.db = db_provider if db_provider else DatabaseManager()
 
-    def get_filmes(self, titulo, genero, classificacao):
+    def get_filmes(self, titulo, genero, classificacao, formato_exibicao, localizacao):
         query = """
-                SELECT * FROM filme
+                SELECT DISTINCT F.*
+                FROM filme F
+                LEFT JOIN sessao Se ON Se.id_filme = F.id_filme
+                LEFT JOIN sala Sa ON Se.id_sala = Sa.id_sala
+                LEFT JOIN cinema C ON Sa.id_cinema = C.id_cinema
                 """
         coneccao = "WHERE"
         filtro = False
@@ -27,6 +31,16 @@ class FilmesDatabase():
                 coneccao = "AND"
             query += f" {coneccao} Classificacao = '{classificacao}'\n"
             filtro = True
+        if formato_exibicao:
+                    if filtro:
+                        coneccao = "AND"
+                    query += f" {coneccao} formato_exibicao = '{formato_exibicao}'\n"
+                    filtro = True
+        if localizacao:
+                    if filtro:
+                        coneccao = "AND"
+                    query += f" {coneccao} localizacao = '{localizacao}'\n"
+                    filtro = True
         
             
         return self.db.execute_select_all(query)

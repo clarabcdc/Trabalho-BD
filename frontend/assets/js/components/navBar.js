@@ -1,5 +1,5 @@
 export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
-  const headerEl = document.getElementById('app-header');
+  const headerEl = document.getElementById('header');
   if (!headerEl) return;
 
   const carrinho = JSON.parse(localStorage.getItem('bigscreen_carrinho')) || [];
