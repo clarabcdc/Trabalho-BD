@@ -1,64 +1,39 @@
-from servicos.database.conector import DatabaseManager
+from flask import Blueprint, jsonify, request, json, Response
+from servicos.pedido import PedidoDatabase
 
-class PedidoDatabase():
-    def __init__(self, db_provider=None) -> None:
-        # Se não vier um provider, cria um novo agora (evita conexões mortas)
-        self.db = db_provider if db_provider else DatabaseManager()
+pedido_blueprint = Blueprint("pedido", __name__)
 
-    def get_pedido(self, id_compra = None, valor = None, cpf_cliente = None, nf_pagamento = None):
-        query = """
-                SELECT * FROM pedido
-                """
-        coneccao = "WHERE"
-        filtro = False
+# ==================== ROTAS DO CLUBE ====================
 
-        if id_compra:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} id_compra = '{id_compra}'\n"
-            filtro = True
-
-        if valor:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} valor = '{valor}'\n"
-            filtro = True
-        if cpf_cliente:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} cpg_cliente = '{cpf_cliente}'\n"
-            filtro = True
-
-        if nf_pagamento:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} cpg_cliente = '{cpf_cliente}'\n"
-            filtro = True
-        
-            
-        return DatabaseManager().buscar(query)
+@pedido_blueprint.route("/pedido", methods=["GET"])
+def get_pedido():
+    id_compra = request.args.get("id_compra", "")
+    valor = request.args.get("valor", "")
+    cpf_cliente = request.args.get("cpf_cliente", "")
+    nf_pagamento = request.args.get("nf_pagamento", "")
+    tuplas = PedidoDatabase().get_pedido(id_compra, valor, cpf_cliente, nf_pagamento)
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
 
 
-    def post_pedido(self, valor, cpf_cliente, nf_pagamento):
-        
-        statement = f"""
-            INSERT INTO pedido (valor, cpf_cliente, nf_pagamento)
-            VALUES ({valor}, {cpf_cliente}, {nf_pagamento})
-        """
+@pedido_blueprint.route("/pedido", methods=["POST"])
+def post_pedido():
+    dados = request.get_json()
+    valor = dados.get("valor")
+    cpf_cliente = dados.get("cpf_cliente")
+    nf_pagamento = dados.get("nf_pagamento")
 
-        return self.db.execute_statement(statement)
+    PedidoDatabase().post_pedido(valor, cpf_cliente, nf_pagamento)
+
+    return jsonify("Clube adicionado"), 201
 
 
-    def delete_pedido(self, id_produto):
+@pedido_blueprint.route("/pedido", methods=["DELETE"])
+def delete_pedido():
+    cod = request.args.get("id_compra")
+    deletou = PedidoDatabase().delete_pedido(cod)
+    if not deletou:
+        return jsonify("erro: pedido não encontrado"), 404
+    return jsonify("pedido removido"), 200
 
-       #como os deletes do clube estão cascade, vai deletar todas as mensalidades ligadas a ele.
-        statement = f"""
-            DELETE FROM pedido
-            WHERE cod = {id_produto}
-        """
 
-        return self.db.execute_statement(statement)
-
-    #=========================== Metodos das mensalidade (ENTIDADE FRACA) ==========================================
-
-   
+# ==================== ROTAS DA MENSALIDADE ====================

@@ -1,37 +1,34 @@
-from servicos.database.conector import DatabaseManager
+from flask import Blueprint, jsonify, request, json, Response
+from servicos.pedido_produto import PedidoProdutoDatabase
 
-class PedidoProdutoDatabase():
-    def __init__(self, db_provider=None) -> None:
-        self.db = db_provider if db_provider else DatabaseManager()
+pedido_produto_blueprint = Blueprint("pedido_produto", __name__)
 
-    def get_pedido_produto(self, id_compra=None, id_prod=None):
-        query = """
-            SELECT pp.id_compra, pp.id_prod, pb.nome, pb.valor, pp.quantidade
-            FROM pedido_produto pp
-            JOIN produto_bomboniere pb ON pp.id_prod = pb.id_prod
-        """
-        coneccao = "WHERE"
 
-        if id_compra:
-            query += f" {coneccao} pp.id_compra = {id_compra}\n"
-            coneccao = "AND"
-        if id_prod:
-            query += f" {coneccao} pp.id_prod = {id_prod}\n"
+@pedido_produto_blueprint.route("/pedido_produto", methods=["GET"])
+def get_pedido_produto():
+    id_compra = request.args.get("id_compra", "")
+    id_prod = request.args.get("id_prod", "")
+    tuplas = PedidoProdutoDatabase().get_pedido_produto(id_compra, id_prod)
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
 
-        return DatabaseManager().buscar(query)
 
-    def post_pedido_produto(self, id_compra, id_prod, quantidade):
-        statement = f"""
-            INSERT INTO pedido_produto (id_compra, id_prod, quantidade)
-            VALUES ({id_compra}, {id_prod}, {quantidade})
-        """
-        return self.db.execute_statement(statement)
+@pedido_produto_blueprint.route("/pedido_produto", methods=["POST"])
+def post_pedido_produto():
+    dados = request.get_json()
+    id_compra = dados.get("id_compra")
+    id_prod = dados.get("id_prod")
+    quantidade = dados.get("quantidade")
 
-    def delete_pedido_produto(self, id_compra, id_prod):
-        if not (str(id_compra).isdigit() and str(id_prod).isdigit()):
-            return False
-        statement = f"""
-            DELETE FROM pedido_produto
-            WHERE id_compra = {id_compra} AND id_prod = {id_prod}
-        """
-        return self.db.execute_statement(statement)
+    PedidoProdutoDatabase().post_pedido_produto(id_compra, id_prod, quantidade)
+
+    return jsonify("Produto adicionado ao pedido"), 201
+
+
+@pedido_produto_blueprint.route("/pedido_produto", methods=["DELETE"])
+def delete_pedido_produto():
+    id_compra = request.args.get("id_compra")
+    id_prod = request.args.get("id_prod")
+    deletou = PedidoProdutoDatabase().delete_pedido_produto(id_compra, id_prod)
+    if not deletou:
+        return jsonify("erro: Item do pedido não encontrado"), 404
+    return jsonify("Produto removido do pedido"), 200

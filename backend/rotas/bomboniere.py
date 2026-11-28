@@ -1,54 +1,35 @@
-from servicos.database.conector import DatabaseManager
+from flask import Blueprint, jsonify, request, json, Response
+from servicos.bomboniere import BomboniereDatabase
 
-class BomboniereDatabase():
-    def __init__(self, db_provider=None) -> None:
-        # Se não vier um provider, cria um novo agora (evita conexões mortas)
-        self.db = db_provider if db_provider else DatabaseManager()
+bomboniere_blueprint = Blueprint("bomboniere", __name__)
 
-    def get_bomboniere(self, id_produto = None, nome = None, valor = None):
-        query = """
-                SELECT * FROM produto_bomboniere
-                """
-        coneccao = "WHERE"
-        filtro = False
+# ==================== ROTAS DO CLUBE ====================
 
-        if id_produto:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} id_prod = '{id_produto}'\n"
-            filtro = True
-        if nome:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} nome = '{nome}'\n"
-            filtro = True
-
-        if valor:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} valor = '{valor}'\n"
-            filtro = True
-        
-            
-        return DatabaseManager().buscar(query)
+@bomboniere_blueprint.route("/bomboniere", methods=["GET"])
+def get_bomboniere():
+    id_produto = request.args.get("id_produto", "")
+    nome = request.args.get("nome", "")
+    valor = request.args.get("valor", "")
+    tuplas = BomboniereDatabase().get_bomboniere(id_produto, nome, valor)
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
 
 
-    def post_bomboniere(self, nome, valor):
-        statement = f"""
-            INSERT INTO produto_bomboniere (nome, valor)
-            VALUES ('{nome}', {valor})
-        """
-        return self.db.execute_statement(statement)
+@bomboniere_blueprint.route("/bomboniere", methods=["POST"])
+def post_bomboniere():
+    dados = request.get_json()
+    nome = dados.get("nome")
+    valor = dados.get("valor")
+
+    BomboniereDatabase().post_bomboniere(nome, valor)
+
+    return jsonify("Produto adicionado"), 201
 
 
-    def delete_bomboniere(self, id_prod):
+@bomboniere_blueprint.route("/bomboniere", methods=["DELETE"])
+def delete_bomboniere():
+    cod = request.args.get("id_produto")
+    deletou = BomboniereDatabase().delete_bomboniere(cod)
+    if not deletou:
+        return jsonify("erro: Produto não encontrado"), 404
+    return jsonify("produto removido"), 200
 
-       #como os deletes do clube estão cascade, vai deletar todas as mensalidades ligadas a ele.
-        statement = f"""
-            DELETE FROM produto_bomboniere
-            WHERE id_prod = {id_prod}
-        """
-
-        return self.db.execute_statement(statement)
-
-    

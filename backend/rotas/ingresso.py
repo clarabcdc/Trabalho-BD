@@ -1,86 +1,41 @@
-from servicos.database.conector import DatabaseManager
+from flask import Blueprint, jsonify, request
+from servicos.ingresso import IngressoDatabase
 
-class IngressoDatabase():
-    def __init__(self, db_provider=None) -> None:
-        # Se não vier um provider, cria um novo agora (evita conexões mortas)
-        self.db = db_provider if db_provider else DatabaseManager()
+ingresso_blueprint = Blueprint("ingresso", __name__)
 
-    def get_ingresso(self, id_ingresso = None, preco = None, categoria = None, id_compra = None, dia = None, horario = None, id_sala = None, numero_assento = None):
-        query = """
-                SELECT * FROM ingresso
-                """
-        coneccao = "WHERE"
-        filtro = False
-
-        if id_ingresso:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} id_ingresso = '{id_ingresso}'\n"
-            filtro = True
-        if preco:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} preco = '{preco}'\n"
-            filtro = True
-
-        if categoria:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} categoria = '{categoria}'\n"
-            filtro = True
-
-        if id_compra:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} id_compra = '{id_compra}'\n"
-            filtro = True
-
-        if dia:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} dia = '{dia}'\n"
-            filtro = True
-
-        if horario:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} horario = '{horario}'\n"
-            filtro = True
-
-        if id_sala:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} id_sala = '{id_sala}'\n"
-            filtro = True
-
-        if numero_assento:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} numero_assento = '{numero_assento}'\n"
-            filtro = True
-        
-            
-        return DatabaseManager().buscar(query)
+@ingresso_blueprint.route("/ingresso", methods=["GET"])
+def get_ingresso():
+    id_ingresso = request.args.get("id_ingresso", "")
+    preco = request.args.get("preco", "")
+    categoria = request.args.get("categoria", "")
+    id_compra = request.args.get("id_compra", "")
+    dia = request.args.get("dia", "")
+    horario = request.args.get("horario", "")
+    id_sala = request.args.get("id_sala", "")
+    numero_assento = request.args.get("numero_assento", "")
+    return jsonify(IngressoDatabase().get_ingresso(id_ingresso, preco, categoria, id_compra, dia, horario, id_sala, numero_assento)), 200
 
 
-    def post_ingresso(self, preco, categoria, id_compra, dia, horario, id_sala, numero_assento):
-        
-        statement = f"""
-            INSERT INTO ingresso (preco, categoria, id_compra, dia, horario, id_sala, numero_assento)
-            VALUES ({preco}, {categoria}, {id_compra}, {dia}, {horario}, {id_sala}, {numero_assento})
-        """
+@ingresso_blueprint.route("/ingresso", methods=["POST"])
+def post_ingresso():
+    json = request.get_json()
+    preco = json.get("preco")
+    categoria = json.get("categoria")
+    id_compra = json.get("id_compra")
+    dia = json.get("dia")
+    horario = json.get("horario")
+    id_sala = json.get("id_sala")
+    numero_assento = json.get("numero_assento")
 
-        return self.db.execute_statement(statement)
+    IngressoDatabase().post_ingresso(preco, categoria, id_compra, dia, horario, id_sala, numero_assento)
+
+    return jsonify("Ingresso adicionado"), 201
 
 
-    def delete_ingresso(self, id_ingresso):
-
-       #como os deletes do clube estão cascade, vai deletar todas as mensalidades ligadas a ele.
-        statement = f"""
-            DELETE FROM ingresso
-            WHERE id_ingresso = {id_ingresso}
-        """
-
-        return self.db.execute_statement(statement)
-
-    
+@ingresso_blueprint.route("/ingresso", methods=["DELETE"])
+def delete_ingresso():
+    id_ingresso = request.args.get("id_ingresso")
+    deletou = IngressoDatabase().delete_ingresso(id_ingresso)
+    if not deletou:
+        return jsonify("erro: ingresso não encontrado"), 404
+    return jsonify("Ingresso removido"), 200
