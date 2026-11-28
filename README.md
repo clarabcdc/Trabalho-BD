@@ -110,3 +110,15 @@ VALUES
 	('Rua Domingos Agostim - Tatuapé/SP'),
     ('Avenida Beira-Mar - Fortaleza/CE');
 
+
+CREATE TABLE sala(
+	id_sala INT PRIMARY KEY,
+	num_assentos INT NOT NULL,
+	formato_exibicao VARCHAR(10),
+	id_cinema INT NOT NULL,
+	FOREIGN KEY(id_cinema) REFERENCES cinema(id_cinema)
+);
+
+INSERT INTO sala (num_assentos, formato_exibicao, id_cinema)
+VALUES (50, '3D', 1), (80, '2D', 2), (60, '2D', 3)
+
