@@ -216,3 +216,11 @@ INSERT INTO ingresso (preco, categoria, id_compra, dia, horario, id_sala, numero
 (54.00, 'Inteira',   4, '2026-11-29', '20:00:00', 4, 'D1'),
 (30.00, 'Inteira',   5, '2026-11-30', '18:30:00', 5, 'E1'),
 (19.00, 'Meia-Clube', 1, '2026-11-28', '19:00:00', 1, 'A2');
+
+
+INSERT INTO assento (id_sala, numero)
+SELECT s.id_sala, f.letra || n.num
+FROM (VALUES (1), (2), (3), (4), (5)) AS s(id_sala)
+CROSS JOIN (VALUES ('A'), ('B'), ('C'), ('D'), ('E')) AS f(letra)
+CROSS JOIN generate_series(1, 10) AS n(num)
+ON CONFLICT (id_sala, numero) DO NOTHING;

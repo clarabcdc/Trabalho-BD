@@ -19,6 +19,17 @@ const filtrosAtivos = {
   cinema: '',
 };
 
+function formatarClassificacaoClasse(classificacao) {
+  const valor = String(classificacao || '').toLowerCase();
+  if (valor.includes('livre') || valor === 'l') return 'badge-rating--livre';
+  if (valor.includes('10')) return 'badge-rating--10';
+  if (valor.includes('12')) return 'badge-rating--12';
+  if (valor.includes('14')) return 'badge-rating--14';
+  if (valor.includes('16')) return 'badge-rating--16';
+  if (valor.includes('18')) return 'badge-rating--18';
+  return '';
+}
+
 function renderizarFilmes(lista) {
   if (!gridResultado) return;
 
@@ -32,15 +43,45 @@ function renderizarFilmes(lista) {
   }
 
   gridResultado.innerHTML = lista
-    .map(
-      (filme) => `
-      <a href="./filme_detalhes.html?id=${filme.id_filme}" class="movie-card">
-        <img src="${filme.poster}" alt="${filme.titulo}" class="movie-card__poster" />
-        <h3 class="movie-card__title">${filme.titulo}</h3>
-      </a>
-    `
-    )
+    .map((filme) => {
+      const classeRating = formatarClassificacaoClasse(filme.classificacao);
+
+      return `
+        <a href="./filme_detalhes.html?id=${filme.id_filme}" class="movie-card movie-card--catalog">
+          <div class="movie-card__poster-wrapper">
+            <img src="${filme.poster}" alt="${filme.titulo}" class="movie-card__poster" />
+            ${
+              filme.classificacao
+                ? `<span class="badge-rating ${classeRating}">${filme.classificacao}</span>`
+                : ''
+            }
+          </div>
+
+          <div class="movie-card__body">
+            <h3 class="movie-card__title">${filme.titulo}</h3>
+
+            <div class="movie-card__meta">
+              ${filme.ano ? `<span>${filme.ano}</span>` : ''}
+              ${filme.ano && filme.duracao ? `<span class="meta-dot">•</span>` : ''}
+              ${filme.duracao ? `<span>${filme.duracao}</span>` : ''}
+            </div>
+
+            ${
+              filme.genero
+                ? `<p class="movie-card__genre">${filme.genero}</p>`
+                : ''
+            }
+          </div>
+        </a>
+      `;
+    })
     .join('');
+}
+
+function normalizarClassificacao(valor) {
+  const v = String(valor || '').trim().toUpperCase();
+  if (v === 'L' || v === 'LIVRE') return 'LIVRE';
+  return v.replace('+', ''); // "14+" e "14" viram ambos "14"
 }
 
 function filtrarFilmes() {
@@ -52,36 +93,41 @@ function filtrarFilmes() {
       filme.titulo?.toLowerCase().includes(termo) ||
       filme.genero?.toLowerCase().includes(termo);
 
+    // Normaliza classificação ("14+" == "14", "Livre" == "L")
+    const classifFilme = normalizarClassificacao(filme.classificacao);
     const passaClassificacao =
       filtrosAtivos.classificacao.size === 0 ||
-      filtrosAtivos.classificacao.has(String(filme.classificacao));
+      Array.from(filtrosAtivos.classificacao).some(
+        (c) => normalizarClassificacao(c) === classifFilme
+      );
 
+    // Sessões do filme (filtradas pelo cinema se algum estiver selecionado)
+    const sessoesDoFilme = todasSessoes.filter((s) => {
+      const mesmoFilme = Number(s.id_filme) === Number(filme.id_filme);
+      const mesmoCinema =
+        !filtrosAtivos.cinema ||
+        Number(s.id_cinema) === Number(filtrosAtivos.cinema);
+      return mesmoFilme && mesmoCinema;
+    });
+
+    // Só exibe o filme se ele tiver sessão no cinema selecionado
+    const passaCinema = !filtrosAtivos.cinema || sessoesDoFilme.length > 0;
+
+    // Filtro de formato (2D, 3D, VIP)
     let passaFormato = filtrosAtivos.formato_exibicao.size === 0;
     if (!passaFormato) {
-      const sessoesFilme = todasSessoes.filter((s) => s.id_filme === filme.id_filme);
-      if (sessoesFilme.length > 0) {
-        passaFormato = sessoesFilme.some((s) =>
-          filtrosAtivos.formato_exibicao.has(
-            String(s.formato_exibicao || s.formato || '').toUpperCase()
-          )
+      if (sessoesDoFilme.length > 0) {
+        passaFormato = sessoesDoFilme.some((s) =>
+          filtrosAtivos.formato_exibicao.has(String(s.formato_sala).toUpperCase())
         );
-      } else if (filme.formato_exibicao || filme.formato) {
+      } else if (!filtrosAtivos.cinema && (filme.formato_exibicao || filme.formato)) {
         passaFormato = filtrosAtivos.formato_exibicao.has(
           String(filme.formato_exibicao || filme.formato).toUpperCase()
         );
       }
     }
 
-    let passaCinema = !filtrosAtivos.cinema;
-    if (!passaCinema && todasSessoes.length > 0) {
-      passaCinema = todasSessoes.some(
-        (s) =>
-          s.id_filme === filme.id_filme &&
-          String(s.id_cinema) === String(filtrosAtivos.cinema)
-      );
-    }
-
-    return passaBusca && passaClassificacao && passaFormato && passaCinema;
+    return passaBusca && passaClassificacao && passaCinema && passaFormato;
   });
 
   renderizarFilmes(filtrados);
@@ -106,15 +152,47 @@ async function preencherSelectCinemas() {
 
 async function inicializar() {
   try {
-    // Carrega filmes, cinemas e sessões em paralelo
-    const [filmes, resSessoes] = await Promise.all([
+    const [filmes, resSessoes, resSalas] = await Promise.all([
       listarFilmes(),
-      apiGet('/sessoes').catch(() => []),
+      apiGet('/sessao').catch(() => []),
+      apiGet('/sala').catch(() => []),
       preencherSelectCinemas(),
     ]);
 
+    console.log('Retorno /sessao:', resSessoes);
+    console.log('Retorno /sala:', resSalas);
+
     todosFilmes = filmes;
-    todasSessoes = Array.isArray(resSessoes) ? resSessoes : resSessoes.sessoes || [];
+    const rawSessoes = Array.isArray(resSessoes) ? resSessoes : resSessoes.sessoes || [];
+    const rawSalas = Array.isArray(resSalas) ? resSalas : resSalas.salas || [];
+
+    // Normaliza salas (aceita objeto ou tupla [id_sala, capacidade, formato_exibicao, id_cinema])
+    const mapaSalas = new Map(
+      rawSalas.map((sala) => {
+        if (Array.isArray(sala)) {
+          return [
+            Number(sala[0]),
+            { id_sala: sala[0], formato_exibicao: sala[2], id_cinema: sala[3] },
+          ];
+        }
+        return [Number(sala.id_sala), sala];
+      })
+    );
+
+    // Normaliza sessões (aceita objeto ou tupla [dia, horario, id_sala, id_filme])
+    todasSessoes = rawSessoes.map((sessao) => {
+      const objSessao = Array.isArray(sessao)
+        ? { dia: sessao[0], horario: sessao[1], id_sala: sessao[2], id_filme: sessao[3] }
+        : sessao;
+
+      const sala = mapaSalas.get(Number(objSessao.id_sala)) || {};
+      return {
+        ...objSessao,
+        id_cinema: objSessao.id_cinema ?? sala.id_cinema,
+        formato_sala:
+          objSessao.formato_exibicao || sala.formato_exibicao || sala.tipo || '',
+      };
+    });
 
     renderizarFilmes(todosFilmes);
   } catch (erro) {
