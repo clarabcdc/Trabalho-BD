@@ -15,6 +15,8 @@ from rotas.pagamento import pagamento_blueprint
 from rotas.pedido import pedido_blueprint
 from rotas.pedido_produto import pedido_produto_blueprint
 from rotas.ingresso import ingresso_blueprint
+from rotas.sessao import sessao_blueprint
+
 
 app = Flask(__name__)
 CORS(app, origins="*")
@@ -33,10 +35,14 @@ app.register_blueprint(auth_blueprint)
 app.register_blueprint(pessoa_blueprint)
 app.register_blueprint(cliente_blueprint)
 app.register_blueprint(funcionario_blueprint)
+<<<<<<< HEAD
 app.register_blueprint(bomboniere_blueprint)
 app.register_blueprint(pagamento_blueprint)
 app.register_blueprint(pedido_blueprint)
 app.register_blueprint(pedido_produto_blueprint)
 app.register_blueprint(ingresso_blueprint)
 
+=======
+app.register_blueprint(sessao_blueprint)
+>>>>>>> 65bac2b (fix: filtros por cinema e formato de exibicao)
 app.run("0.0.0.0", port=8000, debug=False)
