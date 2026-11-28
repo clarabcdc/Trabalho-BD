@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Screen - a maior do cinema!</title>
+
+    <!-- Link assets -->
+    <link rel="stylesheet" href="../../assets/css/global.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+</head>
+<body>
+    <!-- Delimita posição da Header/NavBar -->
+    <div id="header"></div>
+
+
+
+    <!-- Renderiza a Header/NavBar -->
+    <script type="module">
+        import { renderNavbar } from '../../assets/js/components/navbar.js';
+        renderNavbar({ activePage: 'filmes', basePath: '../..' });
+    </script>
+    
+</body>
+</html>

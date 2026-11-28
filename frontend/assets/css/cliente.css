@@ -1,0 +1,373 @@
+/* =========================================
+   HOME: CARROSSEL HERO
+   ========================================= */
+.hero-carousel {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Imagem de fundo fixa e comum a todos os slides */
+.hero-carousel__bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('../img/fundo_carrossel.png');
+  background-size: cover;
+  background-position: center;
+  filter: blur(3px) brightness(0.35);
+  transform: scale(1.03);
+  z-index: 0;
+}
+
+/* Degradê escuro por cima do fundo para dar leitura ao texto */
+.hero-carousel__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 18, 18, 0.55) 0%,
+    rgba(18, 18, 18, 0.85) 75%,
+    #121212 100%
+  );
+  z-index: 1;
+}
+
+/* Container central (Setas + Conteúdo do Slide) */
+.hero-carousel__container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* Área interna do filme atual (Textos à esquerda + Pôster à direita) */
+.hero-slide {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: 0 1.5rem;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-slide__info {
+  max-width: 540px;
+}
+
+.hero-slide__title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.hero-slide__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.hero-slide__details {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin-bottom: 1.75rem;
+}
+
+.hero-slide__poster {
+  width: 240px;
+  height: 350px;
+  min-width: 240px; /* Impede que o flex esprema a imagem */
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+/* Setas laterais (< e >) */
+.carousel-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.carousel-arrow:hover {
+  background-color: var(--brand-red);
+}
+
+/* Bolinhas indicadoras na parte inferior */
+.carousel-dots {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.carousel-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.28);
+  transition: all var(--transition-fast);
+}
+
+.carousel-dot--active {
+  width: 24px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-red-active);
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+  .hero-slide {
+    flex-direction: column-reverse;
+    text-align: center;
+    gap: 1.5rem;
+  }
+
+  .hero-slide__meta {
+    justify-content: center;
+  }
+
+  .hero-slide__poster {
+    width: 180px;
+    height: 265px;
+  }
+}
+
+/* =========================================
+   HOME: EM ALTA
+   ========================================= */
+
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.movie-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.movie-card__poster {
+  width: 100%;
+  aspect-ratio: 2 / 3; /* Proporção padrão de pôster de cinema */
+  height: auto;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-dark);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* =========================================
+   HOME: CTA ASSINATURA
+   ========================================= */
+
+   .club-cta {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 3rem;
+  padding: 3.25rem 3.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    135deg,
+    rgba(168, 20, 20, 0.24) 0%,
+    rgba(24, 24, 24, 0.92) 55%,
+    rgba(14, 48, 54, 0.45) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.club-cta__glow {
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(224, 36, 36, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.club-cta__content {
+  position: relative;
+  z-index: 1;
+}
+
+.club-cta__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: rgba(224, 36, 36, 0.18);
+  border: 1px solid rgba(224, 36, 36, 0.45);
+  color: #ff6b6b;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 1.25rem;
+}
+
+.club-cta__title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.club-cta__description {
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  max-width: 500px;
+}
+
+.club-cta__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.club-cta__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Cards de prévia dos planos à direita */
+.club-cta__cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.mini-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.4rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mini-plan:hover {
+  transform: translateX(6px);
+  border-color: var(--border-light);
+}
+
+.mini-plan--plus {
+  background: linear-gradient(90deg, var(--brand-red-featured) 0%, #7d1111 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: var(--shadow-featured);
+  transform: scale(1.03);
+}
+
+.mini-plan--plus:hover {
+  transform: scale(1.03) translateX(6px);
+}
+
+.mini-plan__ribbon {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  background-color: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+}
+
+.mini-plan__tag {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.mini-plan--plus .mini-plan__tag {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.mini-plan__name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.mini-plan--vip .mini-plan__name {
+  color: var(--accent-gold);
+}
+
+.mini-plan__perk {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+/* Responsividade do CTA */
+@media (max-width: 900px) {
+  .club-cta {
+    grid-template-columns: 1fr;
+    padding: 2.25rem 1.75rem;
+    gap: 2rem;
+  }
+
+  .mini-plan--plus {
+    transform: none;
+  }
+}

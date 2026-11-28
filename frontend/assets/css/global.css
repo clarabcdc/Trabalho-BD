@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Miriam+Libre:wght@400;500;600;700&display=swap');
+
+:root {
+  /* =========================================
+     1. CORES DE FUNDO E SUPERFÍCIES
+     ========================================= */
+  --bg-base: #121212;
+  --bg-header: rgba(18, 18, 18, 0.92);
+  --bg-hero-overlay: linear-gradient(
+    180deg,
+    rgba(18, 18, 18, 0.72) 0%,
+    rgba(18, 18, 18, 0.92) 75%,
+    #121212 100%
+  );
+  /* Brilho ambiental azul-petróleo visível no canto inferior direito */
+  --bg-ambient-glow: radial-gradient(
+    circle at 92% 88%,
+    rgba(11, 61, 69, 0.55) 0%,
+    rgba(18, 18, 18, 0) 52%
+  );
+
+  /* Superfícies de Cards */
+  --surface-light: #dcdcdc;
+  --surface-light-hover: #e8e8e8;
+  --surface-dark: #1c1c1c;
+  --surface-glass: rgba(255, 255, 255, 0.045);
+  --surface-glass-hover: rgba(255, 255, 255, 0.08);
+
+  /* =========================================
+     2. CORES DA MARCA E ACENTOS
+     ========================================= */
+  --brand-red: #a81414;
+  --brand-red-featured: #b51919;
+  --brand-red-hover: #c91c1c;
+  --brand-red-active: #e02424;
+  --accent-gold: #e5a91a;
+
+  /* =========================================
+     3. CORES DE TEXTO E BORDAS
+     ========================================= */
+  --text-primary: #ffffff;
+  --text-secondary: #cfcfcf;
+  --text-muted: #9a9a9a;
+  --text-dark: #161616;
+  --text-dark-secondary: #333333;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.16);
+
+  /* =========================================
+     4. TIPOGRAFIA
+     ========================================= */
+  --font-main: 'Miriam Libre', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --fs-xs: 0.75rem;     /* 12px */
+  --fs-sm: 0.875rem;    /* 14px */
+  --fs-base: 1rem;      /* 16px */
+  --fs-md: 1.125rem;    /* 18px */
+  --fs-lg: 1.375rem;    /* 22px */
+  --fs-xl: 1.75rem;     /* 28px */
+  --fs-2xl: 2.5rem;     /* 40px */
+  --fs-display: 3.5rem; /* 56px */
+
+  /* =========================================
+     5. ESPAÇAMENTOS, BORDAS E SOMBRAS
+     ========================================= */
+  --container-max: 1140px;
+  --header-height: 80px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-featured: 0 14px 36px rgba(168, 20, 20, 0.28);
+
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+}
+
+/* =========================================
+   RESET E ESTRUTURA BASE
+   ========================================= */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-base);
+  background-image: var(--bg-ambient-glow);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  outline: none;
+  background: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =========================================
+   LAYOUT E CONTAINERS PADRÃO
+   ========================================= */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.section {
+  padding: 3.5rem 0;
+}
+
+/* =========================================
+   TIPOGRAFIA PADRÃO
+   ========================================= */
+.section-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2rem;
+  letter-spacing: -0.01em;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-accent {
+  color: var(--brand-red-active);
+}
+
+/* =========================================
+   BOTÕES PADRÃO
+   ========================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.75rem 2rem;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform 0.15s ease,
+    box-shadow var(--transition-fast);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Botão Vermelho Principal */
+.btn--primary {
+  background-color: var(--brand-red);
+  color: var(--text-primary);
+}
+
+.btn--primary:hover {
+  background-color: var(--brand-red-hover);
+  box-shadow: 0 6px 20px rgba(168, 20, 20, 0.4);
+}
+
+/* Botão Branco Invertido (ex: botão abaixo do card BIG PLUS) */
+.btn--light {
+  background-color: #f5f5f5;
+  color: var(--brand-red);
+}
+
+.btn--light:hover {
+  background-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+}
+
+/* Botão Secundário / Contorno (ex: filtros, cancelar, voltar) */
+.btn--outline {
+  background-color: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+
+.btn--outline:hover {
+  border-color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.btn--uppercase {
+  text-transform: uppercase;
+}
+
+.btn--sm {
+  padding: 0.55rem 1.4rem;
+  font-size: var(--fs-xs);
+}
+
+/* =========================================
+   SUPERFÍCIES DE CARDS REUTILIZÁVEIS
+   ========================================= */
+.card-light {
+  background-color: var(--surface-light);
+  color: var(--text-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-featured {
+  background-color: var(--brand-red-featured);
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-featured);
+}
+
+.card-glass {
+  background-color: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.card-glass:hover {
+  background-color: var(--surface-glass-hover);
+  border-color: var(--border-light);
+}
+
+/* =========================================
+   RESPONSIVIDADE GLOBAL
+   ========================================= */
+@media (max-width: 768px) {
+  :root {
+    --fs-xl: 1.45rem;
+    --fs-2xl: 2rem;
+    --fs-display: 2.6rem;
+  }
+
+  .section {
+    padding: 2.5rem 0;
+  }
+}

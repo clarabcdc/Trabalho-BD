@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Screen | Cinema</title>
+
+  <!-- LINK ASSETS -->
+  <link rel="stylesheet" href="./assets/css/global.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+  <link rel="stylesheet" href="./assets/css/cliente.css" />
+</head>
+
+<body>
+  <!-- DELIMITAÇÃO HEADER -->
+  <div id="app-header"></div>
+
+  <main>
+    <!-- SEÇÃO 1: CARROSSEL EM CARTAZ -->
+    <section class="hero-carousel" aria-label="Filmes em destaque">
+      <div class="hero-carousel__bg"></div>
+      <div class="hero-carousel__overlay"></div>
+
+      <div class="container hero-carousel__container">
+        <button class="carousel-arrow carousel-arrow--prev" id="prev-slide" aria-label="Filme anterior">
+          &#10094;
+        </button>
+
+        <div class="hero-slide" id="hero-slide-content"></div>
+
+        <button class="carousel-arrow carousel-arrow--next" id="next-slide" aria-label="Próximo filme">
+          &#10095;
+        </button>
+      </div>
+
+      <div class="carousel-dots" id="carousel-dots"></div>
+    </section>
+
+    <!-- SEÇÃO 2: EM ALTA -->
+    <section class="section container" id="em-alta">
+      <h2 class="section-title">Em Alta</h2>
+
+      <div class="movies-grid" id="trending-grid"></div>
+    </section>
+
+    <!-- SEÇÃO 3: CTA BIG SCREEN CLUB - Assinatura -->
+    <section class="section container" id="assinatura-cta">
+      <div class="club-cta">
+        <div class="club-cta__glow"></div>
+
+        <div class="club-cta__content">
+          <span class="club-cta__badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            BIG SCREEN CLUB
+          </span>
+
+          <h2 class="club-cta__title">
+            Sua paixão por cinema merece vantagens de protagonista.
+          </h2>
+
+          <p class="club-cta__description">
+            Assine o clube de benefícios e garanta tarifas exclusivas em ingressos, descontos em combos de bomboniere e acesso antecipado às maiores estreias.
+          </p>
+
+          <div class="club-cta__actions">
+            <a href="./pages/cliente/clube.html" class="btn btn--light btn--uppercase">
+              Conhecer Planos
+            </a>
+            <span class="club-cta__hint">Cancele quando quiser • Sem fidelidade</span>
+          </div>
+        </div>
+
+        <div class="club-cta__cards" aria-hidden="true">
+          <div class="mini-plan mini-plan--basic">
+            <span class="mini-plan__tag">Essencial</span>
+            <strong class="mini-plan__name">BIG BASIC</strong>
+            <span class="mini-plan__perk">Desconto em ingressos 2D</span>
+          </div>
+
+          <div class="mini-plan mini-plan--plus">
+            <span class="mini-plan__ribbon">Mais Popular</span>
+            <span class="mini-plan__tag">Favorito</span>
+            <strong class="mini-plan__name">BIG PLUS</strong>
+            <span class="mini-plan__perk">Ingressos + Combos com desconto</span>
+          </div>
+
+          <div class="mini-plan mini-plan--vip">
+            <span class="mini-plan__tag">Premium</span>
+            <strong class="mini-plan__name">BIG VIP</strong>
+            <span class="mini-plan__perk">Salas VIP + Pré-estreias</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RENDERIZAÇÃO HEADER -->
+  <script type="module">
+    import { renderNavbar } from './assets/js/components/navBar.js';
+    import { initHome } from './assets/js/pages/catalogo.js';
+
+    renderNavbar({ activePage: 'home', basePath: '.' });
+    initHome();
+  </script>
+</body>
+</html>
