@@ -1,8 +1,8 @@
 import re
 from servicos.database.conector import DatabaseManager
 
-#login = email funcionario
-#senha = big(CPF)
+#login = email
+#senha = CPF
 
 def so_digitos(texto):
     return re.sub(r"\D", "", texto)
@@ -23,9 +23,8 @@ class AuthDatabase():
         if not pessoa:
             return None
         
-        if not senha.startswith("big"):
-            return None
-        if so_digitos(senha[len("big"):]) != so_digitos(pessoa["cpf"]):
+        
+        if so_digitos(senha) != so_digitos(pessoa["cpf"]):
             return None
 
         funcionario = self.db.execute_select_one(
