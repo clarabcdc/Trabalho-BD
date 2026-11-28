@@ -4,16 +4,20 @@ from rotas.filmes import filmes_blueprint
 from rotas.cinema import cinema_blueprint
 from rotas.sala import sala_blueprint
 from rotas.assento import assento_blueprint
+from rotas.sessao import sessao_blueprint
 from rotas.clube import clube_blueprint
 from rotas.login import auth_blueprint
 from rotas.pessoa import pessoa_blueprint
 from rotas.cliente import cliente_blueprint
 from rotas.funcionario import funcionario_blueprint
-
+from rotas.bomboniere import bomboniere_blueprint
+from rotas.pagamento import pagamento_blueprint
+from rotas.pedido import pedido_blueprint
+from rotas.pedido_produto import pedido_produto_blueprint
+from rotas.ingresso import ingresso_blueprint
 
 app = Flask(__name__)
 CORS(app, origins="*")
-
 
 @app.route("/", methods=["GET"])
 def get_autor():
@@ -23,9 +27,16 @@ app.register_blueprint(filmes_blueprint)
 app.register_blueprint(cinema_blueprint)
 app.register_blueprint(sala_blueprint)
 app.register_blueprint(assento_blueprint)
+app.register_blueprint(sessao_blueprint)
 app.register_blueprint(clube_blueprint)
 app.register_blueprint(auth_blueprint)
 app.register_blueprint(pessoa_blueprint)
 app.register_blueprint(cliente_blueprint)
 app.register_blueprint(funcionario_blueprint)
+app.register_blueprint(bomboniere_blueprint)
+app.register_blueprint(pagamento_blueprint)
+app.register_blueprint(pedido_blueprint)
+app.register_blueprint(pedido_produto_blueprint)
+app.register_blueprint(ingresso_blueprint)
+
 app.run("0.0.0.0", port=8000, debug=False)
