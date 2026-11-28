@@ -4,6 +4,7 @@ from rotas.filmes import filmes_blueprint
 from rotas.cinema import cinema_blueprint
 from rotas.sala import sala_blueprint
 from rotas.assento import assento_blueprint
+from rotas.clube import clube_blueprint
 
 
 app = Flask(__name__)
@@ -18,4 +19,5 @@ app.register_blueprint(filmes_blueprint)
 app.register_blueprint(cinema_blueprint)
 app.register_blueprint(sala_blueprint)
 app.register_blueprint(assento_blueprint)
+app.register_blueprint(clube_blueprint)
 app.run("0.0.0.0", port=8000, debug=False)
