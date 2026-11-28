@@ -1,25 +1,69 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Big Screen - a maior do cinema!</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Big Screen - Detalhes do Filme</title>
 
-    <!-- Link assets -->
-    <link rel="stylesheet" href="../../assets/css/global.css" />
-    <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/pages/filme_detalhes.css" />
 </head>
 <body>
-    <!-- Delimita posição da Header/NavBar -->
-    <div id="header"></div>
+  <div id="header"></div>
 
+  <main class="detalhes container">
+    <!-- CABEÇALHO DO FILME (Pôster + Informações) -->
+    <section id="filme-info" class="filme-hero" aria-label="Informações do filme">
+      <p class="text-muted">Carregando informações do filme...</p>
+    </section>
 
+    <hr class="detalhes__divisor" />
 
-    <!-- Renderiza a Header/NavBar -->
-    <script type="module">
-        import { renderNavbar } from '../../assets/js/components/navbar.js';
-        renderNavbar({ activePage: 'filmes', basePath: '../..' });
-    </script>
-    
+    <!-- FAIXA DE PRÓXIMAS DATAS + FILTROS -->
+    <section class="datas-section" aria-label="Selecione uma data e filtros">
+      <div class="datas-bar">
+        <button type="button" id="btn-data-prev" class="datas-bar__nav" aria-label="Datas anteriores">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div id="lista-datas" class="datas-bar__lista" role="tablist"></div>
+
+        <button type="button" id="btn-data-next" class="datas-bar__nav" aria-label="Próximas datas">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Dropdowns de Cinema e Formato no lugar do calendário -->
+        <div class="datas-bar__filtros">
+          <select id="filtro-cinema-detalhe" class="detalhe-select" aria-label="Filtrar por cinema">
+            <option value="">Todos os cinemas</option>
+          </select>
+
+          <select id="filtro-formato-detalhe" class="detalhe-select" aria-label="Filtrar por formato">
+            <option value="">Todos os formatos</option>
+            <option value="2D">2D</option>
+            <option value="3D">3D</option>
+            <option value="VIP">VIP</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDS DE CINEMAS E SALAS -->
+    <section id="sessoes-container" class="cinemas-grid" aria-label="Sessões disponíveis">
+      <p class="text-muted">Carregando sessões...</p>
+    </section>
+  </main>
+
+  <script type="module" src="../../assets/js/pages/filme_detalhes.js"></script>
+
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'filmes', basePath: '../..' });
+  </script>
 </body>
 </html>

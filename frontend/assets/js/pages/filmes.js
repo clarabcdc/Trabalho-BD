@@ -46,8 +46,18 @@ function renderizarFilmes(lista) {
     .map((filme) => {
       const classeRating = formatarClassificacaoClasse(filme.classificacao);
 
+      // Monta a URL já levando o cinema e o primeiro formato selecionado (se houver)
+      const queryParams = new URLSearchParams({ id: filme.id_filme });
+      if (filtrosAtivos.cinema) {
+        queryParams.set('cinema', filtrosAtivos.cinema);
+      }
+      if (filtrosAtivos.formato_exibicao.size > 0) {
+        const primeiroFormato = Array.from(filtrosAtivos.formato_exibicao)[0];
+        queryParams.set('formato', primeiroFormato);
+      }
+
       return `
-        <a href="./filme_detalhes.html?id=${filme.id_filme}" class="movie-card movie-card--catalog">
+        <a href="./filme_detalhes.html?${queryParams.toString()}" class="movie-card movie-card--catalog">
           <div class="movie-card__poster-wrapper">
             <img src="${filme.poster}" alt="${filme.titulo}" class="movie-card__poster" />
             ${
