@@ -3,6 +3,7 @@ from flask_cors import CORS
 from rotas.filmes import filmes_blueprint
 from rotas.cinema import cinema_blueprint
 from rotas.sala import sala_blueprint
+from rotas.sessao import sessao_blueprint
 
 
 app = Flask(__name__)
@@ -16,4 +17,5 @@ def get_autor():
 app.register_blueprint(filmes_blueprint)
 app.register_blueprint(cinema_blueprint)
 app.register_blueprint(sala_blueprint)
+app.register_blueprint(sessao_blueprint)
 app.run("0.0.0.0", port=8000, debug=False)

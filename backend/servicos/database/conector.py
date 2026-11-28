@@ -10,7 +10,7 @@ class DatabaseManager:
         self.conn = psycopg2.connect(
             dbname="Trabalho BD",
             user="postgres",
-            password="",  #Colocar senha
+            password="",  #adicionar senha
             host="127.0.0.1",
             port=5432,
         )
@@ -25,6 +25,16 @@ class DatabaseManager:
             self.conn.reset()
             return False
         return True
+
+    def buscar(self, statement: str) -> list:
+        "Usado para Buscar Tuplas"
+        try:
+            self.cursor.execute(statement)
+            return self.cursor.fetchall()
+        except:
+            self.conn.rollback()
+            return []
+
 
     def execute_select_all(self, query: str) -> list[dict[str, Any]]:
         "Usado para SELECTS no geral"
