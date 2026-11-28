@@ -6,20 +6,41 @@
     <title>Big Screen - a maior do cinema!</title>
 
     <!-- Link assets -->
-    <link rel="stylesheet" href="./assets/css/global.css" />
-    <link rel="stylesheet" href="./assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/global.css" />
+    <link rel="stylesheet" href="../../assets/css/components.css" />
+    <link rel="stylesheet" href="../../assets/css/login.css" />
 </head>
 <body>
     <!-- Delimita posição da Header/NavBar -->
     <div id="header"></div>
 
+    <!-- login -->
+    <main class="login">
+        <form id="form-login" class="login__card">
+            <h1 class="login__titulo">Entrar</h1>
 
+            <div class="login__campo">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" placeholder="Insira seu email" required>
+            </div>
+
+            <div class="login__campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" placeholder="Insira sua senha" required>
+            </div>
+
+            <p id="erro" class="login__erro"></p>
+
+            <button type="submit" class="btn-entrar">Entrar</button>
+        </form>
+    </main>
 
     <!-- Renderiza a Header/NavBar -->
     <script type="module">
-        import { renderNavbar } from './assets/js/components/navbar.js';
-        renderNavbar({ activePage: '', basePath: '.' });
+        import { renderNavbar } from '../../assets/js/components/navbar.js';
+        renderNavbar({ activePage: '', basePath: '../..' });
     </script>
+    <script type="module" src="../../assets/js/pages/login.js"></script>
     
 </body>
 </html>
