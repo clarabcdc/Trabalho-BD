@@ -12,6 +12,10 @@ def get_filmes():
     localizacao = request.args.get("localizacao", "")
     return jsonify(FilmesDatabase().get_filmes(titulo, genero, classificacao, formato, localizacao)), 200
 
+@filmes_blueprint.route('/filme/em-alta', methods=['GET'])
+def get_filmes_em_alta():
+    return jsonify(FilmesDatabase().get_filmes_em_alta()), 200
+
 
 @filmes_blueprint.route("/filmes", methods=["POST"])
 def post_filmes():

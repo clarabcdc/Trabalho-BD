@@ -38,11 +38,18 @@
     </section>
 
     <!-- SEÇÃO 2: EM ALTA -->
-    <section class="section container" id="em-alta">
-      <h2 class="section-title">Em Alta</h2>
+    <section class="em-alta container" aria-labelledby="titulo-em-alta">
+  <div class="em-alta__header">
+    <h2 id="titulo-em-alta">Em alta • Top 10</h2>
 
-      <div class="movies-grid" id="trending-grid"></div>
-    </section>
+    <div class="em-alta__controles">
+      <button type="button" class="carrossel-btn" id="btn-prev-em-alta" aria-label="Anterior">‹</button>
+      <button type="button" class="carrossel-btn" id="btn-next-em-alta" aria-label="Próximo">›</button>
+    </div>
+  </div>
+
+  <div id="em-alta-lista" class="top10-track"></div>
+</section>
 
     <!-- SEÇÃO 3: CTA BIG SCREEN CLUB - Assinatura -->
     <section class="section container" id="assinatura-cta">

@@ -5,7 +5,7 @@ class BomboniereDatabase():
         # Se não vier um provider, cria um novo agora (evita conexões mortas)
         self.db = db_provider if db_provider else DatabaseManager()
 
-    def get_bomboniere(self, id_produto = None, nome = None, valor = None):
+    def get_bomboniere(self, id_produto = None, nome = None, valor = None, descricao = None, tamanho = None):
         query = """
                 SELECT * FROM produto_bomboniere
                 """
@@ -28,27 +28,46 @@ class BomboniereDatabase():
                 coneccao = "AND"
             query += f" {coneccao} valor = '{valor}'\n"
             filtro = True
+
+        if descricao:
+            if filtro:
+                coneccao = "AND"
+            query += f" {coneccao} descricao = '{descricao}'\n"
+            filtro = True
+
+        if tamanho:
+            if filtro:
+                coneccao = "AND"
+            query += f" {coneccao} tamanho = '{tamanho}'\n"
+            filtro = True
         
             
-        return DatabaseManager().buscar(query)
+        return self.db.buscar(query)
 
 
-    def post_bomboniere(self, nome, valor):
+    def post_bomboniere(self, nome, valor, descricao = None, tamanho = None):
+        colunas = "nome, valor"
+        valores = f"'{nome}', {valor}"
+
+        if descricao:
+            colunas += ", descricao"
+            valores += f", '{descricao}'"
+
+        if tamanho:
+            colunas += ", tamanho"
+            valores += f", '{tamanho}'"
+
         statement = f"""
-            INSERT INTO produto_bomboniere (nome, valor)
-            VALUES ('{nome}', {valor})
+            INSERT INTO produto_bomboniere ({colunas})
+            VALUES ({valores})
         """
         return self.db.execute_statement(statement)
 
 
     def delete_bomboniere(self, id_prod):
-
-       #como os deletes do clube estão cascade, vai deletar todas as mensalidades ligadas a ele.
         statement = f"""
             DELETE FROM produto_bomboniere
             WHERE id_prod = {id_prod}
         """
 
         return self.db.execute_statement(statement)
-
-    

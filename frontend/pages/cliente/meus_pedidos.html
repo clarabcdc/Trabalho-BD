@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meus pedidos</title>
+  <title>Meus Pedidos e Ingressos | Big Screen</title>
   <link rel="stylesheet" href="../../assets/css/global.css">
   <link rel="stylesheet" href="../../assets/css/components.css">
   <link rel="stylesheet" href="../../assets/css/pages/meus_pedidos.css">
@@ -12,19 +12,40 @@
   <div id="header"></div>
 
   <main class="meus_pedidos">
+    <header class="pedidos-header">
+      <div>
+        <h1>Meus Ingressos e Pedidos</h1>
+        <p>Acompanhe suas próximas sessões e consulte o histórico de ingressos utilizados.</p>
+      </div>
+     <a href="../perfil.html#assinatura" class="btn-atalho-assinatura">⭐ Gerenciar Assinatura</a>
+    </header>
 
-    
-    <h1>Meus ingressos</h1>
-    <section id="ingressos"></section>
+    <!-- SEÇÃO 1: INGRESSOS ATIVOS (PRÓXIMAS SESSÕES) -->
+    <section id="ativos" class="pedidos-secao">
+      <div class="secao-titulo-wrap">
+        <h2>🎟️ Ingressos Ativos (Próximas Sessões)</h2>
+        <span id="badge-ativos" class="contador-badge contador-badge--ativo">0</span>
+      </div>
+      <div id="lista-ingressos-ativos" class="ingressos-grid">
+        <p class="texto-vazio">Carregando ingressos...</p>
+      </div>
+    </section>
 
-    <h1>Minha assinatura</h1>
-    <section id="assinatura" class="card"></section>
-
+    <!-- SEÇÃO 2: HISTÓRICO (SESSÕES QUE JÁ PASSARAM) -->
+    <section id="historico" class="pedidos-secao">
+      <div class="secao-titulo-wrap">
+        <h2>📜 Histórico de Ingressos (Utilizados)</h2>
+        <span id="badge-historico" class="contador-badge">0</span>
+      </div>
+      <div id="lista-ingressos-historico" class="ingressos-grid">
+        <p class="texto-vazio">Carregando histórico...</p>
+      </div>
+    </section>
   </main>
 
   <script type="module">
     import { renderNavbar } from '../../assets/js/components/navBar.js';
-    renderNavbar({ activePage: 'assinatura', basePath: '../..' });
+    renderNavbar({ activePage: 'home', basePath: '../..' });
   </script>
 
   <script type="module" src="../../assets/js/pages/meus_pedidos.js"></script>

@@ -721,4 +721,12 @@ INSERT INTO ingresso (preco, categoria, id_compra, dia, horario, id_sala, numero
 (30.00, 'Inteira',   5, '2026-11-30', '18:30:00', 5, 'E1'),
 (19.00, 'Meia-Clube', 1, '2026-11-28', '19:00:00', 1, 'A2');
 
+-- 1. Adiciona a coluna descricao com valor padrão para os registros já existentes
+ALTER TABLE produto_bomboniere 
+ADD COLUMN descricao TEXT NOT NULL DEFAULT 'Sem descrição';
+
+-- 2. Adiciona a coluna tamanho com valor padrão para os registros já existentes
+ALTER TABLE produto_bomboniere 
+ADD COLUMN tamanho VARCHAR(50) NOT NULL DEFAULT 'Tamanho único';
+
 

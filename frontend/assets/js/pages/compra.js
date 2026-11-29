@@ -10,34 +10,154 @@ const CATEGORIAS_INGRESSO = [
   { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00, desc: 'Desconto exclusivo assinantes' }
 ];
 
-// Recupera a seleção vinda de assentos.html
+const paramsUrl = new URLSearchParams(window.location.search);
+const origemCarrinhoParam = paramsUrl.get('origem') === 'carrinho';
+
+if (!origemCarrinhoParam) {
+  sessionStorage.removeItem('bigscreen_checkout_carrinho');
+}
+
+const checkoutCarrinho = origemCarrinhoParam
+  ? JSON.parse(sessionStorage.getItem('bigscreen_checkout_carrinho') || 'null')
+  : null;
 const selecaoSalva = JSON.parse(sessionStorage.getItem('bigscreen_selecao') || 'null');
 
-if (!selecaoSalva || !selecaoSalva.assentos || selecaoSalva.assentos.length === 0) {
-  alert('Nenhum assento selecionado. Retornando para seleção de filmes.');
+const veioDoCarrinho = Boolean(
+  origemCarrinhoParam &&
+  checkoutCarrinho &&
+  Array.isArray(checkoutCarrinho.itens) &&
+  checkoutCarrinho.itens.length > 0
+);
+
+if (!veioDoCarrinho && (!selecaoSalva || !selecaoSalva.assentos || selecaoSalva.assentos.length === 0)) {
   window.location.href = './filmes.html';
 }
 
-const { sessao, assentos } = selecaoSalva;
-
-// Estado da compra
+// Estado unificado da compra
 let etapaAtual = 1;
-let filmeAtual = null;
-let cinemaAtual = null;
-let salaAtual = null;
-
-// Restaura categorias se voltou do login
-const ingressosEscolhidos = selecaoSalva.ingressosEscolhidos || assentos.map((num) => ({
-  numero_assento: num,
-  categoria: 'Inteira',
-  preco: 40.00
-}));
-
+let filmesCache = [];
+let cinemasCache = [];
+let salasCache = [];
 let produtosBomboniere = [];
-const quantidadesBomboniere = new Map(selecaoSalva.quantidadesBomboniere || []);
+let pedidosCheckout = [];
+let indicesProdutosAvulsosCarrinho = [];
+const quantidadesBomboniere = new Map();
 
 /* =========================================
-   HELPER: IDENTIFICA USUÁRIO LOGADO NA CACHE
+   CONTROLE DO MODAL ANIMADO (SEM CLIQUE)
+   ========================================= */
+function exibirFeedbackAnimado({ tipo = 'sucesso', titulo, subtitulo, duracao = 2200, aoFinalizar = null }) {
+  const overlay = document.getElementById('bs-feedback-overlay');
+  const iconWrap = document.getElementById('bs-feedback-icon');
+  const titleEl = document.getElementById('bs-feedback-title');
+  const subEl = document.getElementById('bs-feedback-sub');
+  const barEl = document.getElementById('bs-feedback-bar');
+
+  if (!overlay) {
+    if (typeof aoFinalizar === 'function') aoFinalizar();
+    return;
+  }
+
+  iconWrap.className = `bs-feedback-icon-wrap ${tipo}`;
+  iconWrap.innerHTML =
+    tipo === 'sucesso'
+      ? `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+      : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+  titleEl.textContent = titulo;
+  subEl.textContent = subtitulo;
+
+  barEl.className = 'bs-feedback-bar-fill';
+  barEl.style.animationDuration = `${duracao}ms`;
+  void barEl.offsetWidth;
+  barEl.classList.add(tipo);
+
+  overlay.classList.add('visivel');
+  overlay.setAttribute('aria-hidden', 'false');
+
+  setTimeout(() => {
+    overlay.classList.remove('visivel');
+    overlay.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      if (typeof aoFinalizar === 'function') aoFinalizar();
+    }, 250);
+  }, duracao);
+}
+
+function inicializarEstadoUnificado() {
+  if (veioDoCarrinho) {
+    const itensComSessao = checkoutCarrinho.itens.filter((item) => item.tipo !== 'produto' && item.sessao);
+    const itensProdutosAvulsos = checkoutCarrinho.itens.filter((item) => item.tipo === 'produto');
+
+    indicesProdutosAvulsosCarrinho = itensProdutosAvulsos.map((item) => item._indiceOriginalCarrinho);
+
+    pedidosCheckout = itensComSessao.map((item) => ({
+      sessao: item.sessao,
+      filme: item.filme || null,
+      cinema: item.cinema || null,
+      sala: item.sala || null,
+      _indiceOriginalCarrinho: item._indiceOriginalCarrinho,
+      ingressos: (item.ingressos || []).map((ing) => {
+        const catObj = CATEGORIAS_INGRESSO.find((c) => c.id === ing.categoria) || CATEGORIAS_INGRESSO[0];
+        return {
+          numero_assento: ing.numero_assento,
+          categoria: catObj.id,
+          preco: Number(catObj.preco)
+        };
+      })
+    }));
+
+    // Soma bomboniere que já estava atrelada a sessões
+    itensComSessao.forEach((item) => {
+      (item.bomboniere || []).forEach((b) => {
+        const idProd = Number(b.id_prod);
+        const qtdAtual = quantidadesBomboniere.get(idProd) || 0;
+        quantidadesBomboniere.set(idProd, qtdAtual + Number(b.quantidade || 0));
+      });
+    });
+
+    // Soma produtos avulsos vindos da aba Produtos
+    itensProdutosAvulsos.forEach((prod) => {
+      const idProd = Number(prod.id_prod);
+      const qtdAtual = quantidadesBomboniere.get(idProd) || 0;
+      quantidadesBomboniere.set(idProd, qtdAtual + Number(prod.quantidade || 1));
+    });
+  } else {
+    const ingressosIniciais = selecaoSalva.ingressosEscolhidos
+      ? selecaoSalva.ingressosEscolhidos.map((ing) => {
+          const catObj = CATEGORIAS_INGRESSO.find((c) => c.id === ing.categoria) || CATEGORIAS_INGRESSO[0];
+          return {
+            numero_assento: ing.numero_assento,
+            categoria: catObj.id,
+            preco: Number(catObj.preco)
+          };
+        })
+      : selecaoSalva.assentos.map((num) => ({
+          numero_assento: num,
+          categoria: 'Inteira',
+          preco: 40.00
+        }));
+
+    pedidosCheckout = [
+      {
+        sessao: selecaoSalva.sessao,
+        filme: null,
+        cinema: null,
+        sala: null,
+        ingressos: ingressosIniciais
+      }
+    ];
+
+    if (Array.isArray(selecaoSalva.quantidadesBomboniere)) {
+      selecaoSalva.quantidadesBomboniere.forEach(([idProd, qtd]) => {
+        quantidadesBomboniere.set(Number(idProd), Number(qtd));
+      });
+    }
+  }
+}
+
+/* =========================================
+   HELPERS DE USUÁRIO, FORMATAÇÃO E API
    ========================================= */
 function obterUsuarioLogado() {
   const chavesPossiveis = ['bigscreen_user', 'usuarioLogado', 'usuario', 'user', 'cliente'];
@@ -46,18 +166,56 @@ function obterUsuarioLogado() {
     if (raw) {
       try {
         const obj = JSON.parse(raw);
-        if (obj && (obj.cpf || obj.cpf_cliente || obj.email)) {
-          return {
-            cpf: obj.cpf || obj.cpf_cliente || '',
-            nome: obj.nome || obj.email || 'Cliente'
-          };
-        }
+        if (obj && typeof obj === 'object') return obj;
       } catch {
-        // ignora se não for JSON válido
+        // ignora JSON inválido
       }
     }
   }
   return null;
+}
+
+async function resolverCpfClienteLogado(usuarioRaw) {
+  let cpf =
+    usuarioRaw.cpf ||
+    usuarioRaw.cpf_cliente ||
+    usuarioRaw.pessoa?.cpf ||
+    usuarioRaw.cliente?.cpf ||
+    '';
+
+  if (cpf) return String(cpf).trim();
+
+  const [resPessoas, resClientes] = await Promise.all([
+    apiGet('/pessoa').catch(() => []),
+    apiGet('/cliente').catch(() => [])
+  ]);
+
+  const pessoas = normalizarLista(resPessoas, 'pessoas').map((p) =>
+    Array.isArray(p) ? { cpf: p[0], nome: p[1], email: p[2] } : p
+  );
+
+  const clientes = normalizarLista(resClientes, 'clientes').map((c) =>
+    Array.isArray(c) ? { cpf: c[0], nome: c[1], email: c[2] } : c
+  );
+
+  const emailAlvo = (usuarioRaw.email || '').toLowerCase().trim();
+  const nomeAlvo = (usuarioRaw.nome || '').toLowerCase().trim();
+
+  const matchCliente = clientes.find(
+    (c) =>
+      (emailAlvo && String(c.email || '').toLowerCase().trim() === emailAlvo) ||
+      (nomeAlvo && String(c.nome || '').toLowerCase().trim() === nomeAlvo)
+  );
+  if (matchCliente?.cpf) return String(matchCliente.cpf).trim();
+
+  const matchPessoa = pessoas.find(
+    (p) =>
+      (emailAlvo && String(p.email || '').toLowerCase().trim() === emailAlvo) ||
+      (nomeAlvo && String(p.nome || '').toLowerCase().trim() === nomeAlvo)
+  );
+  if (matchPessoa?.cpf) return String(matchPessoa.cpf).trim();
+
+  return '';
 }
 
 function formatarMoeda(valor) {
@@ -89,6 +247,13 @@ async function postJson(endpoint, body) {
    1. INICIALIZAÇÃO DE DADOS
    ========================================= */
 async function inicializar() {
+  inicializarEstadoUnificado();
+
+  if (veioDoCarrinho) {
+    const btnAddCarrinho = document.getElementById('btn-add-carrinho');
+    if (btnAddCarrinho) btnAddCarrinho.style.display = 'none';
+  }
+
   renderizarEtapaIngressos();
   atualizarStatusLoginPagamento();
   atualizarResumo();
@@ -101,16 +266,15 @@ async function inicializar() {
       apiGet('/bomboniere').catch(() => [])
     ]);
 
-    filmeAtual = filmes.find((f) => Number(f.id_filme) === Number(sessao.id_filme)) || null;
-    cinemaAtual = cinemas.find((c) => Number(c.id_cinema) === Number(sessao.id_cinema)) || {};
+    filmesCache = filmes;
+    cinemasCache = cinemas;
 
     const salasRaw = normalizarLista(resSalas, 'salas');
-    const salas = salasRaw.map((s) =>
+    salasCache = salasRaw.map((s) =>
       Array.isArray(s)
         ? { id_sala: s[0], num_assentos: s[1], formato_exibicao: s[2], id_cinema: s[3] }
         : s
     );
-    salaAtual = salas.find((s) => Number(s.id_sala) === Number(sessao.id_sala)) || {};
 
     const prodsRaw = normalizarLista(resProdutos, 'produtos');
     produtosBomboniere = prodsRaw.map((p) =>
@@ -119,12 +283,26 @@ async function inicializar() {
         : { id_prod: Number(p.id_prod ?? p.id_produto), nome: p.nome, valor: Number(p.valor) }
     );
 
+    pedidosCheckout.forEach((ped) => {
+      if (!ped.filme) {
+        ped.filme = filmesCache.find((f) => Number(f.id_filme) === Number(ped.sessao.id_filme)) || null;
+      }
+      if (!ped.cinema) {
+        ped.cinema = cinemasCache.find((c) => Number(c.id_cinema) === Number(ped.sessao.id_cinema)) || {};
+      }
+      if (!ped.sala) {
+        ped.sala = salasCache.find((s) => Number(s.id_sala) === Number(ped.sessao.id_sala)) || {};
+      }
+    });
+
     preencherCabecalhoResumo();
+    renderizarEtapaIngressos();
     renderizarEtapaBomboniere();
     atualizarResumo();
 
-    // Se voltou do login direto para pagamento
-    if (selecaoSalva.retornarParaPagamento) {
+    const apenasBomboniere = pedidosCheckout.length === 0;
+
+    if (apenasBomboniere || selecaoSalva?.retornarParaPagamento || checkoutCarrinho?.retornarParaPagamento) {
       irParaEtapa(3);
     }
   } catch (err) {
@@ -133,27 +311,65 @@ async function inicializar() {
 }
 
 function preencherCabecalhoResumo() {
+  const primeiroPedido = pedidosCheckout[0];
+
+  // Se o pedido for exclusivamente de produtos da Bomboniere (sem ingressos)
+  if (!primeiroPedido) {
+    const posterEl = document.getElementById('resumo-poster');
+    if (posterEl) posterEl.src = '../../assets/img/icons/Popcorn.svg';
+
+    const tituloEl = document.getElementById('resumo-titulo');
+    if (tituloEl) tituloEl.textContent = 'Bomboniere Big Screen';
+
+    const classifEl = document.getElementById('resumo-classificacao');
+    if (classifEl) classifEl.textContent = 'Lanches';
+
+    const audioEl = document.getElementById('resumo-audio');
+    if (audioEl) audioEl.textContent = 'Retirada';
+
+    const formatoEl = document.getElementById('resumo-formato');
+    if (formatoEl) formatoEl.textContent = 'Combo';
+
+    const localEl = document.getElementById('resumo-cinema-local');
+    if (localEl) localEl.innerHTML = 'Compra Avulsa<br>Retirada no balcão';
+
+    const salaEl = document.getElementById('resumo-sala');
+    if (salaEl) salaEl.textContent = 'BOMBONIERE';
+
+    const dataHoraEl = document.getElementById('resumo-data-hora');
+    if (dataHoraEl) dataHoraEl.textContent = 'Pedido Imediato';
+    return;
+  }
+
+  const filmeAtual = primeiroPedido.filme;
+  const cinemaAtual = primeiroPedido.cinema;
+  const salaAtual = primeiroPedido.sala;
+  const sessaoAtual = primeiroPedido.sessao;
+
   const nomeCinema = cinemaAtual?.nome || 'Cinema';
   const formato = salaAtual?.formato_exibicao || '2D';
-  const hora = sessao.horario.slice(0, 5);
-  const [, mes, dia] = sessao.dia.split('-');
-  const dataFmt = dia && mes ? `${dia}/${mes}` : sessao.dia;
+  const hora = (sessaoAtual?.horario || '').slice(0, 5);
+  const [, mes, dia] = (sessaoAtual?.dia || '').split('-');
+  const dataFmt = dia && mes ? `${dia}/${mes}` : sessaoAtual?.dia || '';
 
   if (filmeAtual) {
     document.getElementById('resumo-poster').src = filmeAtual.poster;
-    document.getElementById('resumo-titulo').textContent = filmeAtual.titulo;
+    document.getElementById('resumo-titulo').textContent =
+      pedidosCheckout.length > 1
+        ? `${filmeAtual.titulo} (+${pedidosCheckout.length - 1} sessão)`
+        : filmeAtual.titulo;
     document.getElementById('resumo-classificacao').textContent = filmeAtual.classificacao || '--';
     document.getElementById('resumo-audio').textContent = filmeAtual.audio || '--';
   }
 
   document.getElementById('resumo-formato').textContent = formato;
   document.getElementById('resumo-cinema-local').innerHTML = `${nomeCinema}<br>${cinemaAtual?.localizacao || ''}`;
-  document.getElementById('resumo-sala').textContent = `SALA ${sessao.id_sala} - ${formato}`;
+  document.getElementById('resumo-sala').textContent = `SALA ${sessaoAtual?.id_sala} - ${formato}`;
   document.getElementById('resumo-data-hora').textContent = `${dataFmt} ${hora}`;
 }
 
 /* =========================================
-   2. STATUS DE LOGIN NA ETAPA 3 (SEM CPF MANUAL)
+   2. STATUS DE LOGIN NA ETAPA DE PAGAMENTO
    ========================================= */
 function atualizarStatusLoginPagamento() {
   const box = document.getElementById('box-status-login');
@@ -162,11 +378,12 @@ function atualizarStatusLoginPagamento() {
   const usuario = obterUsuarioLogado();
 
   if (usuario) {
+    const nomeExibicao = usuario.nome || usuario.email || 'Cliente';
     box.innerHTML = `
       <div style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
         <div>
           <strong style="color: #4ade80; display: block; font-size: 0.92rem;">✓ Conta conectada</strong>
-          <span style="color: #d1d5db; font-size: 0.85rem;">Os ingressos serão emitidos para <strong>${usuario.nome}</strong></span>
+          <span style="color: #d1d5db; font-size: 0.85rem;">O pedido será emitido para <strong>${nomeExibicao}</strong></span>
         </div>
       </div>
     `;
@@ -175,7 +392,7 @@ function atualizarStatusLoginPagamento() {
       <div style="background: rgba(217, 35, 46, 0.12); border: 1px solid #d9232e; border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <div>
           <strong style="color: #f87171; display: block; font-size: 0.95rem;">Login necessário para finalizar o pagamento</strong>
-          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para emitir seus ingressos.</span>
+          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para concluir sua compra.</span>
         </div>
         <button type="button" id="btn-ir-login" style="background: #d9232e; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 700; cursor: pointer;">
           Entrar na Conta
@@ -188,68 +405,105 @@ function atualizarStatusLoginPagamento() {
 }
 
 function salvarEstadoEIrParaLogin() {
-  sessionStorage.setItem('bigscreen_selecao', JSON.stringify({
-    sessao,
-    assentos,
-    ingressosEscolhidos,
-    quantidadesBomboniere: Array.from(quantidadesBomboniere.entries()),
-    retornarParaPagamento: true
-  }));
+  if (veioDoCarrinho) {
+    sessionStorage.setItem(
+      'bigscreen_checkout_carrinho',
+      JSON.stringify({
+        ...checkoutCarrinho,
+        retornarParaPagamento: true
+      })
+    );
+    sessionStorage.setItem('bigscreen_redirect_after_login', '../cliente/compra.html?origem=carrinho');
+  } else if (pedidosCheckout[0]) {
+    sessionStorage.setItem(
+      'bigscreen_selecao',
+      JSON.stringify({
+        sessao: pedidosCheckout[0].sessao,
+        assentos: pedidosCheckout[0].ingressos.map((i) => i.numero_assento),
+        ingressosEscolhidos: pedidosCheckout[0].ingressos,
+        quantidadesBomboniere: Array.from(quantidadesBomboniere.entries()),
+        retornarParaPagamento: true
+      })
+    );
+    sessionStorage.setItem('bigscreen_redirect_after_login', '../cliente/compra.html');
+  }
   window.location.href = '../auth/login.html';
 }
 
 /* =========================================
-   3. RENDERIZAÇÃO DAS ETAPAS
+   3. ETAPA 1: SELEÇÃO DE TIPO DE INGRESSO (INTEIRA / MEIA / CLUBE)
    ========================================= */
 function renderizarEtapaIngressos() {
   const container = document.getElementById('lista-ingressos-assentos');
   container.innerHTML = '';
 
-  ingressosEscolhidos.forEach((item, idx) => {
-    const card = document.createElement('div');
-    card.className = 'ingresso-item-card';
-
-    const optionsHtml = CATEGORIAS_INGRESSO.map(
-      (cat) =>
-        `<option value="${cat.id}" ${item.categoria === cat.id ? 'selected' : ''}>
-          ${cat.nome} — ${formatarMoeda(cat.preco)}
-        </option>`
-    ).join('');
-
-    const catAtual = CATEGORIAS_INGRESSO.find((c) => c.id === item.categoria) || CATEGORIAS_INGRESSO[0];
-
-    card.innerHTML = `
-      <div class="ingresso-item__assento">
-        <span class="assento-badge">${item.numero_assento}</span>
-        <div class="ingresso-item__info">
-          <strong>Assento ${item.numero_assento}</strong>
-          <span class="desc-cat">${catAtual.desc}</span>
-        </div>
-      </div>
-
-      <div class="ingresso-item__controle">
-        <select class="select-categoria" data-index="${idx}">
-          ${optionsHtml}
-        </select>
-        <span class="ingresso-item__preco">${formatarMoeda(item.preco)}</span>
-      </div>
+  if (pedidosCheckout.length === 0) {
+    container.innerHTML = `
+      <p class="text-muted" style="padding: 1rem 0;">
+        Nenhum ingresso selecionado neste pedido (compra exclusiva de bomboniere).
+      </p>
     `;
+    return;
+  }
 
-    const selectEl = card.querySelector('.select-categoria');
-    selectEl.addEventListener('change', (e) => {
-      const novaCat = CATEGORIAS_INGRESSO.find((c) => c.id === e.target.value);
-      ingressosEscolhidos[idx].categoria = novaCat.id;
-      ingressosEscolhidos[idx].preco = novaCat.preco;
+  pedidosCheckout.forEach((pedido, pedIdx) => {
+    if (pedidosCheckout.length > 1) {
+      const tituloSessao = document.createElement('div');
+      tituloSessao.style.cssText =
+        'font-size: 0.9rem; font-weight: 700; color: #f3f4f6; margin: 8px 0 4px; padding-bottom: 4px; border-bottom: 1px solid #262830;';
+      tituloSessao.textContent = `${pedido.filme?.titulo || 'Sessão'} — Sala ${pedido.sessao?.id_sala} (${(pedido.sessao?.horario || '').slice(0, 5)})`;
+      container.appendChild(tituloSessao);
+    }
 
-      card.querySelector('.desc-cat').textContent = novaCat.desc;
-      card.querySelector('.ingresso-item__preco').textContent = formatarMoeda(novaCat.preco);
-      atualizarResumo();
+    pedido.ingressos.forEach((item, ingIdx) => {
+      const card = document.createElement('div');
+      card.className = 'ingresso-item-card';
+
+      const optionsHtml = CATEGORIAS_INGRESSO.map(
+        (cat) =>
+          `<option value="${cat.id}" ${item.categoria === cat.id ? 'selected' : ''}>
+            ${cat.nome} — ${formatarMoeda(cat.preco)}
+          </option>`
+      ).join('');
+
+      const catAtual = CATEGORIAS_INGRESSO.find((c) => c.id === item.categoria) || CATEGORIAS_INGRESSO[0];
+
+      card.innerHTML = `
+        <div class="ingresso-item__assento">
+          <span class="assento-badge">${item.numero_assento}</span>
+          <div class="ingresso-item__info">
+            <strong>Assento ${item.numero_assento}</strong>
+            <span class="desc-cat">${catAtual.desc}</span>
+          </div>
+        </div>
+
+        <div class="ingresso-item__controle">
+          <select class="select-categoria" data-ped="${pedIdx}" data-ing="${ingIdx}">
+            ${optionsHtml}
+          </select>
+          <span class="ingresso-item__preco">${formatarMoeda(item.preco)}</span>
+        </div>
+      `;
+
+      const selectEl = card.querySelector('.select-categoria');
+      selectEl.addEventListener('change', (e) => {
+        const novaCat = CATEGORIAS_INGRESSO.find((c) => c.id === e.target.value);
+        pedidosCheckout[pedIdx].ingressos[ingIdx].categoria = novaCat.id;
+        pedidosCheckout[pedIdx].ingressos[ingIdx].preco = Number(novaCat.preco);
+
+        card.querySelector('.desc-cat').textContent = novaCat.desc;
+        card.querySelector('.ingresso-item__preco').textContent = formatarMoeda(novaCat.preco);
+        atualizarResumo();
+      });
+
+      container.appendChild(card);
     });
-
-    container.appendChild(card);
   });
 }
 
+/* =========================================
+   4. ETAPA 2: BOMBONIERE
+   ========================================= */
 function renderizarEtapaBomboniere() {
   const container = document.getElementById('lista-bomboniere');
 
@@ -308,21 +562,34 @@ function renderizarEtapaBomboniere() {
 }
 
 /* =========================================
-   4. RESUMO LATERAL & CÁLCULOS
+   5. CÁLCULO EXATO E RESUMO LATERAL
    ========================================= */
 function calcularTotais() {
-  const subtotalIngressos = ingressosEscolhidos.reduce((acc, item) => acc + item.preco, 0);
+  let subtotalIngressos = 0;
+  const todosIngressos = [];
+
+  pedidosCheckout.forEach((ped) => {
+    ped.ingressos.forEach((ing) => {
+      const precoNum = Number(ing.preco || 0);
+      subtotalIngressos += precoNum;
+      todosIngressos.push({
+        ...ing,
+        preco: precoNum,
+        filmeTitulo: ped.filme?.titulo || ''
+      });
+    });
+  });
 
   let subtotalBomboniere = 0;
   const itensBomboniere = [];
 
   quantidadesBomboniere.forEach((qtd, idProd) => {
     if (qtd > 0) {
-      const prod = produtosBomboniere.find((p) => p.id_prod === idProd);
+      const prod = produtosBomboniere.find((p) => Number(p.id_prod) === Number(idProd));
       if (prod) {
-        const totalItem = prod.valor * qtd;
+        const totalItem = Number(prod.valor) * Number(qtd);
         subtotalBomboniere += totalItem;
-        itensBomboniere.push({ ...prod, quantidade: qtd, totalItem });
+        itensBomboniere.push({ ...prod, quantidade: Number(qtd), totalItem });
       }
     }
   });
@@ -330,16 +597,18 @@ function calcularTotais() {
   return {
     subtotalIngressos,
     subtotalBomboniere,
+    todosIngressos,
     itensBomboniere,
     totalGeral: subtotalIngressos + subtotalBomboniere
   };
 }
 
 function atualizarResumo() {
-  const { subtotalIngressos, subtotalBomboniere, itensBomboniere, totalGeral } = calcularTotais();
+  const { subtotalIngressos, subtotalBomboniere, todosIngressos, itensBomboniere, totalGeral } =
+    calcularTotais();
 
   const listaIngEl = document.getElementById('resumo-lista-ingressos');
-  listaIngEl.innerHTML = ingressosEscolhidos
+  listaIngEl.innerHTML = todosIngressos
     .map(
       (i) => `
       <div class="resumo-subitem">
@@ -375,7 +644,7 @@ function atualizarResumo() {
 }
 
 /* =========================================
-   5. NAVEGAÇÃO ENTRE ETAPAS
+   6. NAVEGAÇÃO ENTRE ETAPAS
    ========================================= */
 function irParaEtapa(novaEtapa) {
   etapaAtual = novaEtapa;
@@ -400,7 +669,7 @@ function irParaEtapa(novaEtapa) {
   } else {
     atualizarStatusLoginPagamento();
     const usuario = obterUsuarioLogado();
-    btnProximo.textContent = usuario ? 'Finalizar Compra' : 'Fazer Login para Pagar';
+    btnProximo.textContent = usuario ? 'Confirmar e Pagar' : 'Fazer Login para Pagar';
   }
 }
 
@@ -409,8 +678,10 @@ document.querySelectorAll('.stepper__item').forEach((btn) => {
 });
 
 document.getElementById('btn-voltar').addEventListener('click', () => {
-  if (etapaAtual > 1) {
+  if (etapaAtual > 1 && pedidosCheckout.length > 0) {
     irParaEtapa(etapaAtual - 1);
+  } else if (veioDoCarrinho) {
+    window.location.href = './carrinho.html';
   } else {
     history.back();
   }
@@ -419,14 +690,16 @@ document.getElementById('btn-voltar').addEventListener('click', () => {
 document.getElementById('btn-proximo').addEventListener('click', async () => {
   if (etapaAtual < 3) {
     irParaEtapa(etapaAtual + 1);
-  } else {
-    const usuario = obterUsuarioLogado();
-    if (!usuario) {
-      salvarEstadoEIrParaLogin();
-      return;
-    }
-    await finalizarPedidoNoBanco(usuario);
+    return;
   }
+
+  const usuario = obterUsuarioLogado();
+  if (!usuario) {
+    salvarEstadoEIrParaLogin();
+    return;
+  }
+
+  await finalizarPedidosNoBanco(usuario);
 });
 
 document.querySelectorAll('.forma-card').forEach((card) => {
@@ -438,124 +711,164 @@ document.querySelectorAll('.forma-card').forEach((card) => {
 });
 
 /* =========================================
-   6. ADICIONAR AO CARRINHO (SEM PRECISAR LOGAR)
+   7. ADICIONAR AO CARRINHO (SEM PRECISAR LOGAR)
    ========================================= */
-document.getElementById('btn-add-carrinho').addEventListener('click', () => {
-  const { itensBomboniere, totalGeral } = calcularTotais();
+document.getElementById('btn-add-carrinho')?.addEventListener('click', () => {
+  const { subtotalIngressos, subtotalBomboniere, itensBomboniere } = calcularTotais();
   const carrinhoAtual = JSON.parse(localStorage.getItem('bigscreen_carrinho') || '[]');
+  const ped = pedidosCheckout[0];
 
   carrinhoAtual.push({
     id_item_carrinho: Date.now(),
-    filme: filmeAtual,
-    cinema: cinemaAtual,
-    sala: salaAtual,
-    sessao,
-    ingressos: ingressosEscolhidos,
+    filme: ped.filme,
+    cinema: ped.cinema,
+    sala: ped.sala,
+    sessao: ped.sessao,
+    ingressos: ped.ingressos,
     bomboniere: itensBomboniere,
-    total: totalGeral
+    total: subtotalIngressos + subtotalBomboniere
   });
 
   localStorage.setItem('bigscreen_carrinho', JSON.stringify(carrinhoAtual));
   sessionStorage.removeItem('bigscreen_selecao');
 
-  alert('Pedido adicionado ao carrinho! Você pode visualizá-lo no ícone do carrinho no topo.');
-  window.location.href = './filmes.html';
+  exibirFeedbackAnimado({
+    tipo: 'sucesso',
+    titulo: 'Adicionado ao carrinho!',
+    subtitulo: 'Voltando para o catálogo de filmes...',
+    duracao: 1600,
+    aoFinalizar: () => {
+      window.location.href = './filmes.html';
+    }
+  });
 });
 
 /* =========================================
-   7. FINALIZAR PEDIDO (EXIGE USUÁRIO LOGADO)
+   8. FINALIZAR PEDIDO VIA ROTA /finalizar_pagamento
    ========================================= */
-async function finalizarPedidoNoBanco(usuario) {
-  const formaPagamento = document.querySelector('input[name="forma_pagamento"]:checked').value;
-  const { itensBomboniere, totalGeral } = calcularTotais();
+async function finalizarPedidosNoBanco(usuarioRaw) {
+  const formaPagamento =
+    document.querySelector('input[name="forma_pagamento"]:checked')?.value || 'PIX';
 
   const btnProximo = document.getElementById('btn-proximo');
   btnProximo.disabled = true;
-  btnProximo.textContent = 'Processando...';
+  btnProximo.textContent = 'Aprovando pagamento...';
 
   try {
-    // Se o objeto logado só tiver email, busca o CPF do cliente no backend
-    let cpfCliente = usuario.cpf;
-    if (!cpfCliente && usuario.email) {
-      const pessoasRes = await apiGet(`/pessoa?email=${encodeURIComponent(usuario.email)}`);
-      const pessoas = normalizarLista(pessoasRes, 'pessoas');
-      if (pessoas.length > 0) {
-        cpfCliente = Array.isArray(pessoas[0]) ? pessoas[0][0] : pessoas[0].cpf;
-      }
-    }
+    const cpfCliente = await resolverCpfClienteLogado(usuarioRaw);
 
     if (!cpfCliente) {
-      throw new Error('CPF do cliente logado não encontrado.');
-    }
-
-    const agora = new Date();
-    const nf = `NF-${agora.getFullYear()}-${Date.now()}`;
-    const dataHoje = agora.toISOString().split('T')[0];
-    const horaAgora = agora.toTimeString().slice(0, 8);
-
-    // 1. POST /pagamento
-    await postJson('/pagamento', {
-      nf,
-      data: dataHoje,
-      hora: horaAgora,
-      forma: formaPagamento
-    });
-
-    // 2. POST /pedido
-    await postJson('/pedido', {
-      valor: totalGeral,
-      cpf_cliente: cpfCliente,
-      nf_pagamento: nf
-    });
-
-    // 3. Recupera o id_compra recém-criado
-    const pedidosRes = await apiGet(`/pedido?nf_pagamento=${encodeURIComponent(nf)}`);
-    const pedidosLista = normalizarLista(pedidosRes, 'pedidos');
-    const ultimoPedido = pedidosLista[pedidosLista.length - 1];
-    const idCompra = Array.isArray(ultimoPedido)
-      ? Number(ultimoPedido[0])
-      : Number(ultimoPedido?.id_compra);
-
-    if (!idCompra) {
-      throw new Error('Não foi possível recuperar o id_compra do pedido criado.');
-    }
-
-    // 4. POST /ingresso
-    await Promise.all(
-      ingressosEscolhidos.map((ing) =>
-        postJson('/ingresso', {
-          preco: ing.preco,
-          categoria: ing.categoria,
-          id_compra: idCompra,
-          dia: sessao.dia,
-          horario: sessao.horario,
-          id_sala: sessao.id_sala,
-          numero_assento: ing.numero_assento
-        })
-      )
-    );
-
-    // 5. POST /pedido_produto
-    if (itensBomboniere.length > 0) {
-      await Promise.all(
-        itensBomboniere.map((prod) =>
-          postJson('/pedido_produto', {
-            id_compra: idCompra,
-            id_prod: prod.id_prod,
-            quantidade: prod.quantidade
-          })
-        )
+      throw new Error(
+        `Não foi possível localizar o CPF do usuário "${usuarioRaw.nome || usuarioRaw.email}".`
       );
     }
 
-    sessionStorage.removeItem('bigscreen_selecao');
-    alert('Compra realizada com sucesso! Seus ingressos já estão reservados.');
-    window.location.href = './meus_pedidos.html';
+    const { subtotalBomboniere, itensBomboniere } = calcularTotais();
+
+    // Se houver pedidos com ingressos, mantém 100% o comportamento original
+    if (pedidosCheckout.length > 0) {
+      for (let i = 0; i < pedidosCheckout.length; i++) {
+        const pedidoItem = pedidosCheckout[i];
+
+        const valorIngressosDestePedido = pedidoItem.ingressos.reduce(
+          (acc, ing) => acc + Number(ing.preco || 0),
+          0
+        );
+        const valorBomboniereDestePedido = i === 0 ? subtotalBomboniere : 0;
+        const valorTotalPedido = valorIngressosDestePedido + valorBomboniereDestePedido;
+
+        const agora = new Date();
+        const nf = String(Date.now()).slice(-7) + String(i + 1);
+        const dataHoje = agora.toISOString().split('T')[0];
+        const horaAgora = agora.toTimeString().slice(0, 8);
+
+        await postJson('/finalizar_pagamento', {
+          cpf_cliente: cpfCliente,
+          valor_total: valorTotalPedido,
+          pagamento: {
+            nf,
+            data: dataHoje,
+            hora: horaAgora,
+            forma: formaPagamento
+          },
+          ingressos: pedidoItem.ingressos.map((ing) => ({
+            preco: Number(ing.preco),
+            categoria: ing.categoria,
+            dia: pedidoItem.sessao.dia,
+            horario: pedidoItem.sessao.horario,
+            id_sala: pedidoItem.sessao.id_sala,
+            numero_assento: ing.numero_assento
+          })),
+          produtos:
+            i === 0
+              ? itensBomboniere.map((prod) => ({
+                  id_prod: prod.id_prod,
+                  quantidade: prod.quantidade
+                }))
+              : []
+        });
+      }
+    } else if (itensBomboniere.length > 0) {
+      // Caso o pedido seja exclusivamente de produtos (sem ingressos)
+      const agora = new Date();
+      const nf = String(Date.now()).slice(-7) + '1';
+      const dataHoje = agora.toISOString().split('T')[0];
+      const horaAgora = agora.toTimeString().slice(0, 8);
+
+      await postJson('/finalizar_pagamento', {
+        cpf_cliente: cpfCliente,
+        valor_total: subtotalBomboniere,
+        pagamento: {
+          nf,
+          data: dataHoje,
+          hora: horaAgora,
+          forma: formaPagamento
+        },
+        ingressos: [],
+        produtos: itensBomboniere.map((prod) => ({
+          id_prod: prod.id_prod,
+          quantidade: prod.quantidade
+        }))
+      });
+    }
+
+    if (veioDoCarrinho) {
+      const indicesComprados = new Set([
+        ...pedidosCheckout.map((it) => it._indiceOriginalCarrinho),
+        ...indicesProdutosAvulsosCarrinho
+      ]);
+      const carrinhoAtual = JSON.parse(localStorage.getItem('bigscreen_carrinho') || '[]');
+      const carrinhoRestante = carrinhoAtual.filter((_, idx) => !indicesComprados.has(idx));
+      localStorage.setItem('bigscreen_carrinho', JSON.stringify(carrinhoRestante));
+      sessionStorage.removeItem('bigscreen_checkout_carrinho');
+    } else {
+      sessionStorage.removeItem('bigscreen_selecao');
+    }
+
+    exibirFeedbackAnimado({
+      tipo: 'sucesso',
+      titulo: 'Pagamento aprovado!',
+      subtitulo:
+        pedidosCheckout.length > 0
+          ? 'Seus ingressos foram emitidos. Redirecionando para a página inicial...'
+          : 'Seu pedido da bomboniere foi confirmado! Redirecionando...',
+      duracao: 2200,
+      aoFinalizar: () => {
+        window.location.href = '../../index.html';
+      }
+    });
   } catch (err) {
-    console.error('Erro ao finalizar compra:', err);
-    alert('Erro ao processar pedido. Verifique se sua conta possui cadastro de cliente ativo.');
-    btnProximo.disabled = false;
-    btnProximo.textContent = 'Finalizar Compra';
+    console.error('Erro detalhado ao finalizar compra:', err);
+    exibirFeedbackAnimado({
+      tipo: 'erro',
+      titulo: 'Não foi possível concluir o pagamento',
+      subtitulo: err.message || 'Ocorreu uma falha ao processar seu pedido. Tente novamente.',
+      duracao: 3200,
+      aoFinalizar: () => {
+        btnProximo.disabled = false;
+        btnProximo.textContent = 'Confirmar e Pagar';
+      }
+    });
   }
 }
 

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../assets/css/global.css" />
   <link rel="stylesheet" href="../../assets/css/components.css" />
   <link rel="stylesheet" href="../../assets/css/pages/compra.css" />
+  <link rel="stylesheet" href="../../assets/css/pages/assinatura.css" />
 </head>
 <body>
   <div id="header"></div>
@@ -16,7 +17,7 @@
     <!-- COLUNA ESQUERDA: ETAPAS DO CHECKOUT -->
     <section class="coluna-etapas">
       <!-- INDICADOR DE PASSOS (STEPPER) -->
-      <nav class="stepper" aria-label="Etapas da compra">
+      <nav class="stepper" id="stepper-checkout" aria-label="Etapas da compra">
         <button type="button" class="stepper__item ativo" data-step="1">
           <span class="stepper__num">1</span>
           <span>Ingressos</span>
@@ -58,11 +59,11 @@
       <!-- ETAPA 3: PAGAMENTO -->
       <div id="etapa-3" class="etapa-painel">
         <div class="etapa-header">
-          <h1>Pagamento</h1>
-          <p>Escolha a forma de pagamento para emitir seus ingressos ou salve no carrinho.</p>
+          <h1 id="titulo-etapa-pagamento">Pagamento</h1>
+          <p id="subtitulo-etapa-pagamento">Escolha a forma de pagamento para emitir seus ingressos ou salve no carrinho.</p>
         </div>
 
-        <!-- STATUS DE LOGIN DO CLIENTE (SEM CAMPO MANUAL DE CPF) -->
+        <!-- STATUS DE LOGIN DO CLIENTE -->
         <div id="box-status-login" class="status-login-box"></div>
 
         <div class="pagamento-box">
@@ -99,32 +100,34 @@
           <h2>Resumo do pedido</h2>
         </div>
 
-        <div class="filme-info">
-          <img id="resumo-poster" class="filme-info__poster" src="" alt="Poster" />
-          <div class="filme-info__detalhes">
-            <h3 id="resumo-titulo">Carregando...</h3>
-            <div class="filme-badges">
-              <span class="badge badge--idade" id="resumo-classificacao">--</span>
-              <span class="badge badge--formato" id="resumo-formato">--</span>
-              <span class="badge badge--audio" id="resumo-audio">--</span>
+        <div id="resumo-conteudo-dinamico">
+          <div class="filme-info">
+            <img id="resumo-poster" class="filme-info__poster" src="" alt="Poster" />
+            <div class="filme-info__detalhes">
+              <h3 id="resumo-titulo">Carregando...</h3>
+              <div class="filme-badges">
+                <span class="badge badge--idade" id="resumo-classificacao">--</span>
+                <span class="badge badge--formato" id="resumo-formato">--</span>
+                <span class="badge badge--audio" id="resumo-audio">--</span>
+              </div>
+              <p class="filme-info__cinema" id="resumo-cinema-local"></p>
             </div>
-            <p class="filme-info__cinema" id="resumo-cinema-local"></p>
           </div>
-        </div>
 
-        <div class="resumo-sessao">
-          <span id="resumo-sala">SALA --</span>
-          <span id="resumo-data-hora">--/-- --:--</span>
-        </div>
+          <div class="resumo-sessao">
+            <span id="resumo-sala">SALA --</span>
+            <span id="resumo-data-hora">--/-- --:--</span>
+          </div>
 
-        <div class="resumo-bloco">
-          <h4>Ingressos</h4>
-          <div id="resumo-lista-ingressos" class="resumo-sublista"></div>
-        </div>
+          <div class="resumo-bloco">
+            <h4>Ingressos</h4>
+            <div id="resumo-lista-ingressos" class="resumo-sublista"></div>
+          </div>
 
-        <div class="resumo-bloco" id="resumo-bloco-bomboniere" style="display: none;">
-          <h4>Bomboniere</h4>
-          <div id="resumo-lista-bomboniere" class="resumo-sublista"></div>
+          <div class="resumo-bloco" id="resumo-bloco-bomboniere" style="display: none;">
+            <h4>Bomboniere</h4>
+            <div id="resumo-lista-bomboniere" class="resumo-sublista"></div>
+          </div>
         </div>
       </div>
 
@@ -145,6 +148,18 @@
     </aside>
   </main>
 
+  <!-- MODAL ANIMADO DE FEEDBACK (SUCESSO / ERRO) -->
+  <div id="bs-feedback-overlay" class="bs-feedback-overlay" aria-hidden="true">
+    <div class="bs-feedback-card">
+      <div id="bs-feedback-icon" class="bs-feedback-icon-wrap"></div>
+      <h3 id="bs-feedback-title" class="bs-feedback-title"></h3>
+      <p id="bs-feedback-sub" class="bs-feedback-sub"></p>
+      <div class="bs-feedback-bar-bg">
+        <div id="bs-feedback-bar" class="bs-feedback-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- BARRA FIXA INFERIOR -->
   <footer class="barra-inferior">
     <button type="button" class="btn-voltar" id="btn-voltar">Voltar</button>
@@ -162,7 +177,8 @@
   <script type="module" src="../../assets/js/pages/compra.js"></script>
   <script type="module">
     import { renderNavbar } from '../../assets/js/components/navBar.js';
-    renderNavbar({ activePage: 'filmes', basePath: '../..' });
+    const isAssinatura = new URLSearchParams(window.location.search).get('fluxo') === 'assinatura';
+    renderNavbar({ activePage: isAssinatura ? 'clube' : 'filmes', basePath: '../..' });
   </script>
 </body>
 </html>

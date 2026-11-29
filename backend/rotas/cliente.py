@@ -33,26 +33,18 @@ def post_cliente():
 
 @cliente_blueprint.route("/cliente/assinar", methods=["PUT"])
 def assinar_clube():
-    # Lê CPF e código do clube enviados no JSON para ativar a assinatura
+    # Lê CPF, clube (cod_clube ou tipo) e forma de pagamento para efetivar a assinatura
     dados = request.get_json()
-    ok = ClienteDatabase().assinar_clube(dados.get("cpf"), dados.get("cod_clube"))
+    ok = ClienteDatabase().assinar_clube(
+        dados.get("cpf"),
+        dados.get("cod_clube"),
+        dados.get("tipo"),
+        dados.get("forma", "PIX"),
+    )
 
     if not ok:
         return jsonify("erro: não foi possível assinar o clube"), 400
     return jsonify("Assinatura realizada"), 200
-
-
-@cliente_blueprint.route("/cliente/assinatura", methods=["POST"])
-def assinar_com_pagamento():
-    # Cobra a mensalidade (Pedido + Pagamento) e ativa a assinatura do cliente
-    dados = request.get_json() or {}
-    resultado, erro = ClienteDatabase().assinar_com_pagamento(
-        dados.get("cpf"), dados.get("cod_clube"), dados.get("forma")
-    )
-    if erro:
-        return jsonify(f"erro: {erro}"), 400
-    return jsonify(resultado), 201
-
 
 @cliente_blueprint.route("/cliente/cancelar", methods=["PUT"])
 def cancelar_assinatura():
@@ -70,3 +62,37 @@ def delete_cliente():
     if not ClienteDatabase().delete_cliente(cpf):
         return jsonify("erro: Cliente não encontrado"), 404
     return jsonify("Cliente removido"), 200
+
+@cliente_blueprint.route("/cliente/historico", methods=["GET"])
+def get_historico_cliente():
+    # Lê filtros opcionais da URL; se vazios, significam sem filtro
+    cpf = request.args.get("cpf", "")
+    nome = request.args.get("nome", "")
+    email = request.args.get("email", "")
+    tuplas = ClienteDatabase().historico_cliente(cpf, nome, email)
+
+    # default=str evita erro ao serializar datas, horários ou Decimal em JSON
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
+
+@cliente_blueprint.route("/cliente/assinatura", methods=["GET"])
+def get_assinatura_atual():
+    # Lê filtros opcionais da URL; se vazios, significam sem filtro
+    cpf = request.args.get("cpf", "")
+    nome = request.args.get("nome", "")
+    email = request.args.get("email", "")
+    tuplas = ClienteDatabase().assinatura_atual(cpf, nome, email)
+
+    # default=str evita erro ao serializar datas ou Decimal em JSON
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
+
+
+@cliente_blueprint.route("/cliente/faturas", methods=["GET"])
+def get_faturas_assinatura():
+    # Lê filtros opcionais da URL; se vazios, significam sem filtro
+    cpf = request.args.get("cpf", "")
+    nome = request.args.get("nome", "")
+    email = request.args.get("email", "")
+    tuplas = ClienteDatabase().faturas_assinatura(cpf, nome, email)
+
+    # default=str evita erro ao serializar datas, horários ou Decimal em JSON
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200

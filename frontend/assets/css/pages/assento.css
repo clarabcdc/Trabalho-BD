@@ -177,16 +177,18 @@ body {
 
 .poltrona--ocupada {
   cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .poltrona--ocupada svg {
-  fill: #2d3039;
-  stroke: #1f2128;
+  fill: #374151;
+  stroke: #4b5563;
   stroke-width: 1.2;
 }
 
 .poltrona--ocupada .poltrona__numero {
-  color: #6b7280;
+  color: #9ca3af;
+  text-decoration: line-through;
 }
 
 /* Tela triangular branca */
@@ -245,7 +247,7 @@ body {
 
 .poltrona-sample.poltrona--disponivel { background-color: #f3f4f6; }
 .poltrona-sample.poltrona--selecionada { background-color: #d9232e; }
-.poltrona-sample.poltrona--ocupada { background-color: #2d3039; border: 1px solid #4b5563; }
+.poltrona-sample.poltrona--ocupada { background-color: #374151; border: 1px solid #4b5563; opacity: 0.6; }
 
 /* ================= COLUNA DIREITA: RESUMO DO PEDIDO ================= */
 .resumo-card {

@@ -7,8 +7,8 @@ const sessao = {
   id_filme: Number(params.get('id_filme')) || null,
   id_cinema: Number(params.get('id_cinema')) || null,
   id_sala: Number(params.get('id_sala')) || null,
-  dia: (params.get('dia') || '').split('T')[0],
-  horario: params.get('horario') || ''
+  dia: normalizarDataISO(params.get('dia') || ''),
+  horario: normalizarHorario(params.get('horario') || '')
 };
 
 const assentosSelecionados = new Set();
@@ -30,6 +30,34 @@ function normalizarLista(res, chave) {
   return [];
 }
 
+// Converte "YYYY-MM-DD", ISO com T ou data GMT ("Wed, 02 Dec 2026...") para "YYYY-MM-DD"
+function normalizarDataISO(valor) {
+  if (!valor) return '';
+  const str = String(valor).trim();
+
+  const matchISO = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (matchISO) return matchISO[1];
+
+  const dt = new Date(str);
+  if (!Number.isNaN(dt.getTime())) {
+    return dt.toISOString().split('T')[0];
+  }
+
+  return str;
+}
+
+// Converte "19:30", "19:30:00" ou "0 days 19:30:00" para "19:30"
+function normalizarHorario(valor) {
+  if (!valor) return '';
+  const str = String(valor).trim();
+  const matchHora = str.match(/(\d{1,2}:\d{2})/);
+  if (matchHora) {
+    const [h, m] = matchHora[1].split(':');
+    return `${h.padStart(2, '0')}:${m}`;
+  }
+  return str.slice(0, 5);
+}
+
 async function inicializar() {
   if (!sessao.id_sala || !sessao.dia || !sessao.horario) {
     document.getElementById('mapa-grid').innerHTML =
@@ -38,15 +66,10 @@ async function inicializar() {
   }
 
   try {
-    const queryIngresso = new URLSearchParams({
-      id_sala: String(sessao.id_sala),
-      dia: sessao.dia,
-      horario: sessao.horario
-    }).toString();
-
+    // Busca todos os ingressos e filtra no front para evitar divergência de formato de data/hora na query
     const [resAssentos, resIngressos, filmes, cinemas, resSalas] = await Promise.all([
       apiGet(`/assento?id_sala=${sessao.id_sala}`).catch(() => []),
-      apiGet(`/ingresso?${queryIngresso}`).catch(() => []),
+      apiGet('/ingresso').catch(() => []),
       listarFilmes().catch(() => []),
       listarCinemas().catch(() => []),
       apiGet('/sala').catch(() => [])
@@ -60,7 +83,16 @@ async function inicializar() {
     const ingressosRaw = normalizarLista(resIngressos, 'ingressos');
     const ingressos = ingressosRaw.map((i) =>
       Array.isArray(i)
-        ? { dia: i[4], horario: i[5], id_sala: i[6], numero_assento: i[7] }
+        ? {
+            id_ingresso: i[0],
+            preco: i[1],
+            categoria: i[2],
+            id_compra: i[3],
+            dia: i[4],
+            horario: i[5],
+            id_sala: i[6],
+            numero_assento: i[7]
+          }
         : i
     );
 
@@ -80,16 +112,38 @@ async function inicializar() {
 
     preencherInfos(filme, cinema, sala);
 
+    // 1. Assentos já comprados no banco de dados para esta sala, dia e horário
     const ocupados = new Set(
       ingressos
         .filter((i) => {
-          const mesmoDia = !i.dia || String(i.dia).split('T')[0] === sessao.dia;
-          const mesmoHorario = !i.horario || String(i.horario).slice(0, 5) === sessao.horario.slice(0, 5);
-          const mesmaSala = !i.id_sala || Number(i.id_sala) === sessao.id_sala;
-          return mesmoDia && mesmoHorario && mesmaSala;
+          const diaIng = normalizarDataISO(i.dia);
+          const horaIng = normalizarHorario(i.horario);
+          const salaIng = Number(i.id_sala);
+
+          return (
+            salaIng === sessao.id_sala &&
+            diaIng === sessao.dia &&
+            horaIng === sessao.horario
+          );
         })
-        .map((i) => String(i.numero_assento).trim())
+        .map((i) => String(i.numero_assento).trim().toUpperCase())
     );
+
+    // 2. Também bloqueia assentos que o usuário já colocou no carrinho para essa mesma sessão
+    const carrinhoLocal = JSON.parse(localStorage.getItem('bigscreen_carrinho') || '[]');
+    carrinhoLocal.forEach((item) => {
+      if (
+        Number(item.sessao?.id_sala) === sessao.id_sala &&
+        normalizarDataISO(item.sessao?.dia) === sessao.dia &&
+        normalizarHorario(item.sessao?.horario) === sessao.horario
+      ) {
+        (item.ingressos || []).forEach((ing) => {
+          if (ing.numero_assento) {
+            ocupados.add(String(ing.numero_assento).trim().toUpperCase());
+          }
+        });
+      }
+    });
 
     desenharMapa(assentos, ocupados);
   } catch (err) {
@@ -134,7 +188,7 @@ function desenharMapa(assentos, ocupados) {
 
   const fileiras = {};
   assentos.forEach((a) => {
-    const raw = String(a.numero).trim();
+    const raw = String(a.numero).trim().toUpperCase();
     const match = raw.match(/^([A-Za-z]+|\d+)[-\s]?(\d+)$/);
     const chave = match ? match[1].toUpperCase() : 'A';
     const ordem = match ? parseInt(match[2], 10) : 0;
@@ -178,8 +232,10 @@ function desenharMapa(assentos, ocupados) {
       if (ocupados.has(c.numero)) {
         btn.classList.add('poltrona--ocupada');
         btn.disabled = true;
+        btn.title = `Assento ${c.numero} indisponível`;
       } else {
         btn.classList.add('poltrona--disponivel');
+        btn.title = `Selecionar assento ${c.numero}`;
         btn.addEventListener('click', () => {
           if (assentosSelecionados.has(c.numero)) {
             assentosSelecionados.delete(c.numero);
