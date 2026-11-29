@@ -46,6 +46,60 @@ function renderizarCarrinho() {
   listaEl.innerHTML = carrinho
     .map((item, index) => {
       const estaSelecionado = indicesSelecionados.has(index);
+
+      // CASO 1: Produto avulso adicionado pela página de Produtos / Bomboniere
+      if (item.tipo === 'produto') {
+        const qtd = Number(item.quantidade || 1);
+        const valorUnit = Number(item.valor || 0);
+        const subItem = valorUnit * qtd;
+        const posterProd = item.imagem || '../../assets/img/icons/Popcorn.svg';
+
+        return `
+          <article class="carrinho-item-card ${estaSelecionado ? 'selecionado' : 'nao-selecionado'}">
+            <div class="carrinho-item__checkbox">
+              <input
+                type="checkbox"
+                class="check-item-carrinho"
+                data-index="${index}"
+                ${estaSelecionado ? 'checked' : ''}
+                aria-label="Selecionar produto ${item.nome}"
+              />
+            </div>
+
+            <img src="${posterProd}" alt="${item.nome}" class="carrinho-item__poster" style="object-fit: cover; background: #fff;" />
+
+            <div class="carrinho-item__conteudo">
+              <div class="carrinho-item__topo">
+                <div>
+                  <h2 class="carrinho-item__titulo">${item.nome}</h2>
+                  <div class="carrinho-item__meta">
+                    Bomboniere • ${item.tamanho || 'Tamanho único'} • ${formatarMoeda(valorUnit)} un.
+                  </div>
+                </div>
+                <button type="button" class="btn-remover-item" data-index="${index}">
+                  Remover
+                </button>
+              </div>
+
+              <div class="carrinho-item__detalhes">
+                <div class="detalhe-tag-grupo">
+                  <span class="label">Bomboniere</span>
+                  <div class="tags-wrap">
+                    <span class="tag-pill">${qtd}x ${item.nome}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="carrinho-item__subtotal">
+                <span>Subtotal do pedido:</span>
+                <strong>${formatarMoeda(subItem)}</strong>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // CASO 2: Pedido de Sessão + Ingressos (+ eventual bomboniere vinculada) - LÓGICA ORIGINAL INTACTA
       const titulo = item.filme?.titulo || 'Sessão de Cinema';
       const poster = item.filme?.poster || '';
       const nomeCinema = item.cinema?.nome || 'Cinema';
@@ -171,8 +225,13 @@ function atualizarResumoSelecionados() {
   indicesSelecionados.forEach((idx) => {
     const item = carrinho[idx];
     if (!item) return;
-    totalIngressos += (item.ingressos || []).reduce((acc, i) => acc + Number(i.preco), 0);
-    totalBomboniere += (item.bomboniere || []).reduce((acc, b) => acc + Number(b.totalItem), 0);
+
+    if (item.tipo === 'produto') {
+      totalBomboniere += Number(item.valor || 0) * Number(item.quantidade || 1);
+    } else {
+      totalIngressos += (item.ingressos || []).reduce((acc, i) => acc + Number(i.preco), 0);
+      totalBomboniere += (item.bomboniere || []).reduce((acc, b) => acc + Number(b.totalItem), 0);
+    }
   });
 
   const totalGeral = totalIngressos + totalBomboniere;
@@ -233,7 +292,6 @@ document.getElementById('btn-finalizar-carrinho').addEventListener('click', () =
     })
   );
 
-  // Passa ?origem=carrinho explicitamente na URL para nunca conflitar com assentos.html
   window.location.href = './compra.html?origem=carrinho';
 });
 

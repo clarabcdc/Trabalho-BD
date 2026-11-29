@@ -10,7 +10,6 @@ const CATEGORIAS_INGRESSO = [
   { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00, desc: 'Desconto exclusivo assinantes' }
 ];
 
-// Só ativa o modo carrinho se a URL contiver explicitamente ?origem=carrinho
 const paramsUrl = new URLSearchParams(window.location.search);
 const origemCarrinhoParam = paramsUrl.get('origem') === 'carrinho';
 
@@ -41,6 +40,7 @@ let cinemasCache = [];
 let salasCache = [];
 let produtosBomboniere = [];
 let pedidosCheckout = [];
+let indicesProdutosAvulsosCarrinho = [];
 const quantidadesBomboniere = new Map();
 
 /* =========================================
@@ -67,7 +67,6 @@ function exibirFeedbackAnimado({ tipo = 'sucesso', titulo, subtitulo, duracao = 
   titleEl.textContent = titulo;
   subEl.textContent = subtitulo;
 
-  // Reinicia a animação da barra de progresso
   barEl.className = 'bs-feedback-bar-fill';
   barEl.style.animationDuration = `${duracao}ms`;
   void barEl.offsetWidth;
@@ -87,7 +86,12 @@ function exibirFeedbackAnimado({ tipo = 'sucesso', titulo, subtitulo, duracao = 
 
 function inicializarEstadoUnificado() {
   if (veioDoCarrinho) {
-    pedidosCheckout = checkoutCarrinho.itens.map((item) => ({
+    const itensComSessao = checkoutCarrinho.itens.filter((item) => item.tipo !== 'produto' && item.sessao);
+    const itensProdutosAvulsos = checkoutCarrinho.itens.filter((item) => item.tipo === 'produto');
+
+    indicesProdutosAvulsosCarrinho = itensProdutosAvulsos.map((item) => item._indiceOriginalCarrinho);
+
+    pedidosCheckout = itensComSessao.map((item) => ({
       sessao: item.sessao,
       filme: item.filme || null,
       cinema: item.cinema || null,
@@ -103,12 +107,20 @@ function inicializarEstadoUnificado() {
       })
     }));
 
-    checkoutCarrinho.itens.forEach((item) => {
+    // Soma bomboniere que já estava atrelada a sessões
+    itensComSessao.forEach((item) => {
       (item.bomboniere || []).forEach((b) => {
         const idProd = Number(b.id_prod);
         const qtdAtual = quantidadesBomboniere.get(idProd) || 0;
         quantidadesBomboniere.set(idProd, qtdAtual + Number(b.quantidade || 0));
       });
+    });
+
+    // Soma produtos avulsos vindos da aba Produtos
+    itensProdutosAvulsos.forEach((prod) => {
+      const idProd = Number(prod.id_prod);
+      const qtdAtual = quantidadesBomboniere.get(idProd) || 0;
+      quantidadesBomboniere.set(idProd, qtdAtual + Number(prod.quantidade || 1));
     });
   } else {
     const ingressosIniciais = selecaoSalva.ingressosEscolhidos
@@ -288,7 +300,9 @@ async function inicializar() {
     renderizarEtapaBomboniere();
     atualizarResumo();
 
-    if (selecaoSalva?.retornarParaPagamento || checkoutCarrinho?.retornarParaPagamento) {
+    const apenasBomboniere = pedidosCheckout.length === 0;
+
+    if (apenasBomboniere || selecaoSalva?.retornarParaPagamento || checkoutCarrinho?.retornarParaPagamento) {
       irParaEtapa(3);
     }
   } catch (err) {
@@ -298,7 +312,34 @@ async function inicializar() {
 
 function preencherCabecalhoResumo() {
   const primeiroPedido = pedidosCheckout[0];
-  if (!primeiroPedido) return;
+
+  // Se o pedido for exclusivamente de produtos da Bomboniere (sem ingressos)
+  if (!primeiroPedido) {
+    const posterEl = document.getElementById('resumo-poster');
+    if (posterEl) posterEl.src = '../../assets/img/icons/Popcorn.svg';
+
+    const tituloEl = document.getElementById('resumo-titulo');
+    if (tituloEl) tituloEl.textContent = 'Bomboniere Big Screen';
+
+    const classifEl = document.getElementById('resumo-classificacao');
+    if (classifEl) classifEl.textContent = 'Lanches';
+
+    const audioEl = document.getElementById('resumo-audio');
+    if (audioEl) audioEl.textContent = 'Retirada';
+
+    const formatoEl = document.getElementById('resumo-formato');
+    if (formatoEl) formatoEl.textContent = 'Combo';
+
+    const localEl = document.getElementById('resumo-cinema-local');
+    if (localEl) localEl.innerHTML = 'Compra Avulsa<br>Retirada no balcão';
+
+    const salaEl = document.getElementById('resumo-sala');
+    if (salaEl) salaEl.textContent = 'BOMBONIERE';
+
+    const dataHoraEl = document.getElementById('resumo-data-hora');
+    if (dataHoraEl) dataHoraEl.textContent = 'Pedido Imediato';
+    return;
+  }
 
   const filmeAtual = primeiroPedido.filme;
   const cinemaAtual = primeiroPedido.cinema;
@@ -342,7 +383,7 @@ function atualizarStatusLoginPagamento() {
       <div style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
         <div>
           <strong style="color: #4ade80; display: block; font-size: 0.92rem;">✓ Conta conectada</strong>
-          <span style="color: #d1d5db; font-size: 0.85rem;">Os ingressos serão emitidos para <strong>${nomeExibicao}</strong></span>
+          <span style="color: #d1d5db; font-size: 0.85rem;">O pedido será emitido para <strong>${nomeExibicao}</strong></span>
         </div>
       </div>
     `;
@@ -351,7 +392,7 @@ function atualizarStatusLoginPagamento() {
       <div style="background: rgba(217, 35, 46, 0.12); border: 1px solid #d9232e; border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <div>
           <strong style="color: #f87171; display: block; font-size: 0.95rem;">Login necessário para finalizar o pagamento</strong>
-          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para emitir seus ingressos.</span>
+          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para concluir sua compra.</span>
         </div>
         <button type="button" id="btn-ir-login" style="background: #d9232e; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 700; cursor: pointer;">
           Entrar na Conta
@@ -395,6 +436,15 @@ function salvarEstadoEIrParaLogin() {
 function renderizarEtapaIngressos() {
   const container = document.getElementById('lista-ingressos-assentos');
   container.innerHTML = '';
+
+  if (pedidosCheckout.length === 0) {
+    container.innerHTML = `
+      <p class="text-muted" style="padding: 1rem 0;">
+        Nenhum ingresso selecionado neste pedido (compra exclusiva de bomboniere).
+      </p>
+    `;
+    return;
+  }
 
   pedidosCheckout.forEach((pedido, pedIdx) => {
     if (pedidosCheckout.length > 1) {
@@ -628,7 +678,7 @@ document.querySelectorAll('.stepper__item').forEach((btn) => {
 });
 
 document.getElementById('btn-voltar').addEventListener('click', () => {
-  if (etapaAtual > 1) {
+  if (etapaAtual > 1 && pedidosCheckout.length > 0) {
     irParaEtapa(etapaAtual - 1);
   } else if (veioDoCarrinho) {
     window.location.href = './carrinho.html';
@@ -715,52 +765,78 @@ async function finalizarPedidosNoBanco(usuarioRaw) {
 
     const { subtotalBomboniere, itensBomboniere } = calcularTotais();
 
-    for (let i = 0; i < pedidosCheckout.length; i++) {
-      const pedidoItem = pedidosCheckout[i];
+    // Se houver pedidos com ingressos, mantém 100% o comportamento original
+    if (pedidosCheckout.length > 0) {
+      for (let i = 0; i < pedidosCheckout.length; i++) {
+        const pedidoItem = pedidosCheckout[i];
 
-      const valorIngressosDestePedido = pedidoItem.ingressos.reduce(
-        (acc, ing) => acc + Number(ing.preco || 0),
-        0
-      );
-      const valorBomboniereDestePedido = i === 0 ? subtotalBomboniere : 0;
-      const valorTotalPedido = valorIngressosDestePedido + valorBomboniereDestePedido;
+        const valorIngressosDestePedido = pedidoItem.ingressos.reduce(
+          (acc, ing) => acc + Number(ing.preco || 0),
+          0
+        );
+        const valorBomboniereDestePedido = i === 0 ? subtotalBomboniere : 0;
+        const valorTotalPedido = valorIngressosDestePedido + valorBomboniereDestePedido;
 
+        const agora = new Date();
+        const nf = String(Date.now()).slice(-7) + String(i + 1);
+        const dataHoje = agora.toISOString().split('T')[0];
+        const horaAgora = agora.toTimeString().slice(0, 8);
+
+        await postJson('/finalizar_pagamento', {
+          cpf_cliente: cpfCliente,
+          valor_total: valorTotalPedido,
+          pagamento: {
+            nf,
+            data: dataHoje,
+            hora: horaAgora,
+            forma: formaPagamento
+          },
+          ingressos: pedidoItem.ingressos.map((ing) => ({
+            preco: Number(ing.preco),
+            categoria: ing.categoria,
+            dia: pedidoItem.sessao.dia,
+            horario: pedidoItem.sessao.horario,
+            id_sala: pedidoItem.sessao.id_sala,
+            numero_assento: ing.numero_assento
+          })),
+          produtos:
+            i === 0
+              ? itensBomboniere.map((prod) => ({
+                  id_prod: prod.id_prod,
+                  quantidade: prod.quantidade
+                }))
+              : []
+        });
+      }
+    } else if (itensBomboniere.length > 0) {
+      // Caso o pedido seja exclusivamente de produtos (sem ingressos)
       const agora = new Date();
-      const nf = String(Date.now()).slice(-7) + String(i + 1);
+      const nf = String(Date.now()).slice(-7) + '1';
       const dataHoje = agora.toISOString().split('T')[0];
       const horaAgora = agora.toTimeString().slice(0, 8);
 
       await postJson('/finalizar_pagamento', {
         cpf_cliente: cpfCliente,
-        valor_total: valorTotalPedido,
+        valor_total: subtotalBomboniere,
         pagamento: {
           nf,
           data: dataHoje,
           hora: horaAgora,
           forma: formaPagamento
         },
-        ingressos: pedidoItem.ingressos.map((ing) => ({
-          preco: Number(ing.preco),
-          categoria: ing.categoria,
-          dia: pedidoItem.sessao.dia,
-          horario: pedidoItem.sessao.horario,
-          id_sala: pedidoItem.sessao.id_sala,
-          numero_assento: ing.numero_assento
-        })),
-        produtos:
-          i === 0
-            ? itensBomboniere.map((prod) => ({
-                id_prod: prod.id_prod,
-                quantidade: prod.quantidade
-              }))
-            : []
+        ingressos: [],
+        produtos: itensBomboniere.map((prod) => ({
+          id_prod: prod.id_prod,
+          quantidade: prod.quantidade
+        }))
       });
     }
 
     if (veioDoCarrinho) {
-      const indicesComprados = new Set(
-        pedidosCheckout.map((it) => it._indiceOriginalCarrinho)
-      );
+      const indicesComprados = new Set([
+        ...pedidosCheckout.map((it) => it._indiceOriginalCarrinho),
+        ...indicesProdutosAvulsosCarrinho
+      ]);
       const carrinhoAtual = JSON.parse(localStorage.getItem('bigscreen_carrinho') || '[]');
       const carrinhoRestante = carrinhoAtual.filter((_, idx) => !indicesComprados.has(idx));
       localStorage.setItem('bigscreen_carrinho', JSON.stringify(carrinhoRestante));
@@ -772,7 +848,10 @@ async function finalizarPedidosNoBanco(usuarioRaw) {
     exibirFeedbackAnimado({
       tipo: 'sucesso',
       titulo: 'Pagamento aprovado!',
-      subtitulo: 'Seus ingressos foram emitidos. Redirecionando para a página inicial...',
+      subtitulo:
+        pedidosCheckout.length > 0
+          ? 'Seus ingressos foram emitidos. Redirecionando para a página inicial...'
+          : 'Seu pedido da bomboniere foi confirmado! Redirecionando...',
       duracao: 2200,
       aoFinalizar: () => {
         window.location.href = '../../index.html';

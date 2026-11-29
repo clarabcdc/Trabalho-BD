@@ -11,7 +11,7 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
     { id: 'filmes', label: 'Filmes', href: `${basePath}/pages/cliente/filmes.html` },
     { id: 'assinatura', label: 'Assinatura', href: `${basePath}/pages/cliente/clube.html` },
     { id: 'novidades', label: 'Novidades', href: `${basePath}/index.html#em-alta` },
-    { id: 'produtos', label: 'Produtos', href: `${basePath}/pages/cliente/carrinho.html` },
+    { id: 'produtos', label: 'Produtos', href: `${basePath}/pages/cliente/produtos.html` },
   ];
 
   const navLinksHTML = links
