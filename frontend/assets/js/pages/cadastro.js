@@ -23,6 +23,7 @@ form.addEventListener('submit', async (evento) => {
         nome: inputNome.value,
         email: inputEmail.value,
         cpf: inputCPF.value,
+        senha: document.getElementById('senha')?.value || '',
 
       }),
     });
