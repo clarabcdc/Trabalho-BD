@@ -15,12 +15,16 @@ CREATE TABLE clube (
 
 CREATE TABLE cliente (
     cpf VARCHAR(14) PRIMARY KEY,
+);
+
+CREATE TABLE assina (
+    cpf VARCHAR(14) PRIMARY KEY,
     cod_clube INT UNIQUE,
     status_assinatura VARCHAR(30),
     data_ass DATE,
     FOREIGN KEY (cpf) REFERENCES pessoa(cpf) ON DELETE CASCADE,
     FOREIGN KEY (cod_clube) REFERENCES clube(cod)
-);
+)
 
 -- Entidade Fraca: Mensalidade (depende de Clube)
 CREATE TABLE mensalidade (
