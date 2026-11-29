@@ -23,11 +23,9 @@ const PLANOS = [
     surface: 'card-light',
     btn: 'btn--primary',
     valor: 19.9,
-    descricao: 'Para quem vai ao cinema de vez em quando e quer economizar.',
     vantagens: [
-      'Desconto em ingressos 2D',
-      'Cancele quando quiser',
-      'Acesso ao app e ao histórico de pedidos',
+      'Desconto em ingressos 2D e 3D',
+      'Combos da bomboniere com desconto',
     ],
   },
   {
@@ -39,12 +37,11 @@ const PLANOS = [
     btn: 'btn--light',
     ribbon: 'Mais Popular',
     valor: 39.9,
-    descricao: 'O equilíbrio perfeito entre ingressos e bomboniere.',
     vantagens: [
       'Tudo do BIG BASIC',
       'Desconto em ingressos 2D e 3D',
-      'Combos da bomboniere com desconto',
-      'Prioridade na escolha de assentos',
+      'Ganhe um combo GRATUITO no seu aniversário',
+      'Ganhe um ingresso GRATUITO por mês',
     ],
   },
   {
@@ -55,10 +52,8 @@ const PLANOS = [
     surface: 'card-glass',
     btn: 'btn--gold',
     valor: 69.9,
-    descricao: 'A experiência completa, do começo ao fim da sessão.',
     vantagens: [
       'Tudo do BIG PLUS',
-      'Acesso às salas VIP',
       'Pré-estreias exclusivas',
       'Maior desconto em ingressos e combos',
     ],
@@ -205,19 +200,7 @@ function renderizarVisaoAssinante(assinatura, mostrarPlanos = false) {
   });
 }
 
-function irParaPlanoDoHash() {
-  const id = location.hash.slice(1);
-  const alvo = id && document.getElementById(id);
 
-  document.querySelectorAll('.plan-switch__item').forEach((el) =>
-    el.classList.toggle('plan-switch__item--active', el.getAttribute('href') === `#${id}`)
-  );
-  if (!alvo || !alvo.classList.contains('plan')) return;
-
-  alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  alvo.classList.add('plan--target');
-  setTimeout(() => alvo.classList.remove('plan--target'), 3000);
-}
 
 function assinar(idPlano) {
   const userAtual = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');

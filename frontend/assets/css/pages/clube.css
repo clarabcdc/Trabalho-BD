@@ -7,20 +7,6 @@
   padding-bottom: 1rem;
 }
 
-.club-hero__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background-color: rgba(224, 36, 36, 0.18);
-  border: 1px solid rgba(224, 36, 36, 0.45);
-  color: #ff6b6b;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.4rem 0.95rem;
-  border-radius: var(--radius-pill);
-  margin-bottom: 1.25rem;
-}
 
 .club-hero__title {
   font-size: var(--fs-2xl);
@@ -36,32 +22,6 @@
   margin: 0 auto 2rem;
 }
 
-/* Atalho entre planos (pílulas) */
-.plan-switch {
-  display: inline-flex;
-  gap: 0.4rem;
-  padding: 0.35rem;
-  background-color: var(--surface-glass);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-}
-
-.plan-switch__item {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
-  padding: 0.55rem 1.3rem;
-  border-radius: var(--radius-pill);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.plan-switch__item:hover { color: var(--text-primary); }
-
-.plan-switch__item--active {
-  background-color: var(--brand-red);
-  color: var(--text-primary);
-}
 
 /* =========================================
    CLUBE: CARDS DOS PLANOS
@@ -139,7 +99,6 @@
 .plan__desc {
   font-size: var(--fs-sm);
   opacity: 0.8;
-  margin: 0.75rem 0 1.5rem;
   min-height: 2.6em;
 }
 
@@ -186,23 +145,6 @@
   box-shadow: 0 6px 20px rgba(229, 169, 26, 0.35);
 }
 
-/* Destaque quando o usuário chega pelo atalho da home (#plano-plus) */
-.plan--target {
-  animation: planPulse 1.4s ease 2;
-  outline: 2px solid var(--brand-red-active);
-  outline-offset: 6px;
-}
-.plan--vip.plan--target { outline-color: var(--accent-gold); }
-
-@keyframes planPulse {
-  50% { box-shadow: 0 0 0 10px rgba(224, 36, 36, 0.18); }
-}
-
-.plans-note {
-  text-align: center;
-  font-size: var(--fs-sm);
-  padding-bottom: 3rem;
-}
 
 /* =========================================
    RESPONSIVIDADE
