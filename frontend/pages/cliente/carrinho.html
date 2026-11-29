@@ -18,11 +18,18 @@
       <div class="carrinho-header">
         <div>
           <h1>Meu Carrinho</h1>
-          <p id="carrinho-subtitulo">Confira seus ingressos e combos antes de finalizar.</p>
+          <p id="carrinho-subtitulo">Selecione os pedidos que deseja comprar e avance para o pagamento.</p>
         </div>
-        <button type="button" id="btn-limpar-carrinho" class="btn-limpar-tudo" style="display: none;">
-          🗑️ Esvaziar carrinho
-        </button>
+
+        <div class="carrinho-header__acoes" id="carrinho-acoes-topo" style="display: none;">
+          <label class="checkbox-selecionar-todos">
+            <input type="checkbox" id="check-selecionar-todos" checked />
+            <span>Selecionar todos</span>
+          </label>
+          <button type="button" id="btn-limpar-carrinho" class="btn-limpar-tudo">
+            🗑️ Esvaziar carrinho
+          </button>
+        </div>
       </div>
 
       <!-- LISTA DE PEDIDOS NO CACHE -->
@@ -37,51 +44,33 @@
       </div>
     </section>
 
-    <!-- COLUNA DIREITA: RESUMO & PAGAMENTO -->
+    <!-- COLUNA DIREITA: RESUMO DOS ITENS SELECIONADOS -->
     <aside class="resumo-carrinho-card" id="aside-resumo" style="display: none;">
       <div>
         <div class="resumo-topo">
-          <h2>Finalizar Pedido</h2>
+          <h2>Resumo da Seleção</h2>
         </div>
 
-        <!-- STATUS DO LOGIN -->
-        <div id="box-status-login" class="status-login-box"></div>
-
-        <!-- FORMA DE PAGAMENTO -->
-        <div class="pagamento-grupo">
-          <span class="pagamento-label">Forma de Pagamento</span>
-          <div class="formas-lista">
-            <label class="forma-opcao selecionada">
-              <input type="radio" name="forma_pagamento" value="PIX" checked />
-              <span>💠 PIX (Aprovação imediata)</span>
-            </label>
-            <label class="forma-opcao">
-              <input type="radio" name="forma_pagamento" value="Cartão de Crédito" />
-              <span>💳 Cartão de Crédito</span>
-            </label>
-            <label class="forma-opcao">
-              <input type="radio" name="forma_pagamento" value="Cartão de Débito" />
-              <span>🏦 Cartão de Débito</span>
-            </label>
-          </div>
-        </div>
+        <p class="resumo-dica">
+          Apenas os itens marcados à esquerda serão levados para a página de finalização de compra.
+        </p>
       </div>
 
       <div class="resumo-rodape">
         <div class="resumo-linha">
-          <span>Pedidos no carrinho</span>
+          <span>Pedidos selecionados</span>
           <strong id="resumo-qtd-pedidos">0</strong>
         </div>
         <div class="resumo-linha">
-          <span>Ingressos</span>
+          <span>Subtotal Ingressos</span>
           <strong id="resumo-subtotal-ingressos">R$ 0,00</strong>
         </div>
         <div class="resumo-linha">
-          <span>Bomboniere</span>
+          <span>Subtotal Bomboniere</span>
           <strong id="resumo-subtotal-bomboniere">R$ 0,00</strong>
         </div>
         <div class="resumo-linha resumo-linha--total">
-          <span>Total Geral</span>
+          <span>Total Selecionado</span>
           <strong id="resumo-total-geral">R$ 0,00</strong>
         </div>
 
