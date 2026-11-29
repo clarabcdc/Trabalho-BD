@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus pedidos</title>
+  <link rel="stylesheet" href="../../assets/css/global.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/pages/meus_pedidos.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="meus_pedidos">
+
+    
+    <h1>Meus ingressos</h1>
+    <section id="ingressos"></section>
+
+    <h1>Minha assinatura</h1>
+    <section id="assinatura" class="card"></section>
+
+  </main>
+
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'assinatura', basePath: '../..' });
+  </script>
+
+  <script type="module" src="../../assets/js/pages/meus_pedidos.js"></script>
+</body>
+</html>
