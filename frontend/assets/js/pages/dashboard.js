@@ -23,6 +23,13 @@ if (!usuario || (usuario.tipo !== 'funcionario' && usuario.tipo !== 'gerente')) 
 
 const DIAS_SEMANA_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+function formatarMoeda(valor) {
+  return Number(valor || 0).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+}
+
 function formatarDataISO(dateObj) {
   const ano = dateObj.getFullYear();
   const mes = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -74,10 +81,61 @@ function escaparHtml(texto) {
   return div.innerHTML;
 }
 
+function renderizarVendasPeriodo(containerEl, dadosVendas, dataInicio, dataFim) {
+  if (!containerEl) return;
+
+  const totalIngressos = Number(dadosVendas?.total_ingressos || 0);
+  const faturamentoTotal = Number(dadosVendas?.faturamento_total || 0);
+  const categorias = Array.isArray(dadosVendas?.por_categoria) ? dadosVendas.por_categoria : [];
+
+  const categoriasHTML =
+    categorias.length > 0
+      ? categorias
+          .map((item) => {
+            const qtd = Number(item.quantidade || 0);
+            const valor = Number(item.valor_total || 0);
+            const percentual =
+              totalIngressos > 0 ? Math.round((qtd / totalIngressos) * 100) : 0;
+
+            return `
+              <div class="vendas-categoria-card">
+                <div class="vendas-categoria-card__topo">
+                  <span class="vendas-categoria-card__nome">${escaparHtml(item.categoria)}</span>
+                  <span class="vendas-categoria-card__pct">${percentual}%</span>
+                </div>
+                <strong class="vendas-categoria-card__valor">${formatarMoeda(valor)}</strong>
+                <span class="vendas-categoria-card__qtd">
+                  ${qtd} ${qtd === 1 ? 'ingresso vendido' : 'ingressos vendidos'}
+                </span>
+              </div>
+            `;
+          })
+          .join('')
+      : `<p class="vendas-vazio">Nenhuma venda de ingresso registrada entre ${formatarDataBR(dataInicio)} e ${formatarDataBR(dataFim)}.</p>`;
+
+  containerEl.innerHTML = `
+    <div class="vendas-total-box">
+      <span class="vendas-total-box__label">Vendas Totais no Período</span>
+      <strong class="vendas-total-box__valor">${formatarMoeda(faturamentoTotal)}</strong>
+      <span class="vendas-total-box__sub">
+        ${totalIngressos} ${totalIngressos === 1 ? 'ingresso vendido' : 'ingressos vendidos'} no total
+      </span>
+    </div>
+
+    <div class="vendas-categorias-wrap">
+      <span class="vendas-categorias-titulo">Vendas por Tipo de Ingresso</span>
+      <div class="vendas-categorias-grid">
+        ${categoriasHTML}
+      </div>
+    </div>
+  `;
+}
+
 function iniciarFiltroFilmesCartaz(user) {
   const form = document.getElementById('form-filtro-cartaz');
   const inputInicio = document.getElementById('data-inicio');
   const inputFim = document.getElementById('data-fim');
+  const vendasEl = document.getElementById('resumo-vendas-periodo');
   const statusEl = document.getElementById('cartaz-status');
   const gridEl = document.getElementById('lista-filmes-cartaz');
 
@@ -88,7 +146,7 @@ function iniciarFiltroFilmesCartaz(user) {
   inputInicio.value = formatarDataISO(hoje);
   inputFim.value = formatarDataISO(daqui7Dias);
 
-  async function carregarFilmes() {
+  async function carregarDadosPeriodo() {
     const dataInicio = inputInicio.value;
     const dataFim = inputFim.value;
 
@@ -100,21 +158,38 @@ function iniciarFiltroFilmesCartaz(user) {
     if (dataInicio > dataFim) {
       statusEl.textContent = 'A data de início deve ser anterior ou igual à data de fim.';
       gridEl.innerHTML = '';
+      if (vendasEl) vendasEl.innerHTML = '';
       return;
     }
 
-    statusEl.textContent = 'Buscando filmes em cartaz...';
+    statusEl.textContent = 'Consultando dados da unidade...';
     gridEl.innerHTML = '';
+    if (vendasEl) {
+      vendasEl.innerHTML = '<p class="vendas-vazio">Carregando resumo de vendas...</p>';
+    }
 
-    try {
-      const params = new URLSearchParams({
-        id_cinema: user.id_cinema,
-        data_inicio: dataInicio,
-        data_fim: dataFim,
-      });
+    const params = new URLSearchParams({
+      id_cinema: user.id_cinema,
+      data_inicio: dataInicio,
+      data_fim: dataFim,
+    });
 
-      const res = await apiGet(`/dashboard/filmes-cartaz?${params.toString()}`);
-      const filmes = Array.isArray(res) ? res : [];
+    const [resVendas, resFilmes] = await Promise.allSettled([
+      apiGet(`/dashboard/vendas-periodo?${params.toString()}`),
+      apiGet(`/dashboard/filmes-cartaz?${params.toString()}`),
+    ]);
+
+    if (resVendas.status === 'fulfilled') {
+      renderizarVendasPeriodo(vendasEl, resVendas.value, dataInicio, dataFim);
+    } else {
+      console.error('Erro ao buscar vendas no período:', resVendas.reason);
+      if (vendasEl) {
+        vendasEl.innerHTML = '<p class="vendas-vazio">Não foi possível carregar o resumo de vendas.</p>';
+      }
+    }
+
+    if (resFilmes.status === 'fulfilled') {
+      const filmes = Array.isArray(resFilmes.value) ? resFilmes.value : [];
 
       if (filmes.length === 0) {
         statusEl.textContent = `Nenhum filme com sessões na unidade ${user.nome_cinema || ''} entre ${formatarDataBR(dataInicio)} e ${formatarDataBR(dataFim)}.`;
@@ -157,16 +232,16 @@ function iniciarFiltroFilmesCartaz(user) {
           `;
         })
         .join('');
-    } catch (erro) {
-      console.error('Erro ao buscar filmes em cartaz:', erro);
+    } else {
+      console.error('Erro ao buscar filmes em cartaz:', resFilmes.reason);
       statusEl.textContent = 'Não foi possível carregar os filmes em cartaz da filial.';
     }
   }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    carregarFilmes();
+    carregarDadosPeriodo();
   });
 
-  carregarFilmes();
+  carregarDadosPeriodo();
 }

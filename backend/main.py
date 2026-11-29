@@ -17,11 +17,8 @@ from rotas.pedido_produto import pedido_produto_blueprint
 from rotas.ingresso import ingresso_blueprint
 from rotas.cadastro import cadastro_blueprint
 from rotas.meus_pedidos import meus_pedidos_blueprint
-<<<<<<< HEAD
 from rotas.assina import assina_blueprint
-=======
 from rotas.dashboard import dashboard_blueprint
->>>>>>> fed9746 (Feat: [Dashboard] Exibe filmes em cartaz na filial e filtra por periodo)
 
 
 app = Flask(__name__)
@@ -48,11 +45,8 @@ app.register_blueprint(pedido_produto_blueprint)
 app.register_blueprint(ingresso_blueprint)
 app.register_blueprint(cadastro_blueprint)
 app.register_blueprint(meus_pedidos_blueprint)
-<<<<<<< HEAD
 app.register_blueprint(assina_blueprint)
-=======
 app.register_blueprint(dashboard_blueprint)
->>>>>>> fed9746 (Feat: [Dashboard] Exibe filmes em cartaz na filial e filtra por periodo)
 
 
 app.run("0.0.0.0", port=8000, debug=False)
