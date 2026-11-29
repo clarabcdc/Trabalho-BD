@@ -7,7 +7,7 @@ class IngressoDatabase():
 
     def get_ingresso(self, id_ingresso = None, preco = None, categoria = None, id_compra = None, dia = None, horario = None, id_sala = None, numero_assento = None):
         query = """
-                SELECT * FROM ingresso
+                SELECT id_ingresso, preco, categoria, id_compra, dia::text, horario::text, id_sala, numero_assento FROM ingresso
                 """
         coneccao = "WHERE"
         filtro = False
@@ -60,14 +60,14 @@ class IngressoDatabase():
             filtro = True
         
             
-        return DatabaseManager().buscar(query)
+        return self.db.buscar(query)
 
 
     def post_ingresso(self, preco, categoria, id_compra, dia, horario, id_sala, numero_assento):
         
         statement = f"""
             INSERT INTO ingresso (preco, categoria, id_compra, dia, horario, id_sala, numero_assento)
-            VALUES ({preco}, {categoria}, {id_compra}, {dia}, {horario}, {id_sala}, {numero_assento})
+            VALUES ({preco}, '{categoria}', {id_compra}, '{dia}', '{horario}', {id_sala}, '{numero_assento}')
         """
 
         return self.db.execute_statement(statement)
@@ -75,12 +75,9 @@ class IngressoDatabase():
 
     def delete_ingresso(self, id_ingresso):
 
-       #como os deletes do clube estão cascade, vai deletar todas as mensalidades ligadas a ele.
         statement = f"""
             DELETE FROM ingresso
             WHERE id_ingresso = {id_ingresso}
         """
 
         return self.db.execute_statement(statement)
-
-    
