@@ -5,19 +5,20 @@ const usuario = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');
 
 if (!usuario) {
   window.location.href = './auth/login.html';
+} else if (
+  usuario.tipo === 'funcionario' ||
+  usuario.tipo === 'gerente' ||
+  Boolean(usuario.funcao)
+) {
+  window.location.href = './funcionario/dashboard.html';
 }
 
 const inputNome = document.getElementById('input-nome');
 const inputEmail = document.getElementById('input-email');
 const inputCpf = document.getElementById('input-cpf');
-const inputFuncao = document.getElementById('input-funcao');
-const inputCinema = document.getElementById('input-cinema');
 const avatarEl = document.getElementById('perfil-avatar');
 const tituloNomeEl = document.getElementById('perfil-nome-titulo');
 const subEmailEl = document.getElementById('perfil-email-subtitulo');
-const tipoBadgeEl = document.getElementById('perfil-tipo-badge');
-const btnTopoDashboard = document.getElementById('btn-topo-dashboard');
-const camposFuncionarioEl = document.getElementById('campos-funcionario');
 const conteudoAssinaturaEl = document.getElementById('conteudo-assinatura');
 const feedbackPerfilEl = document.getElementById('feedback-perfil');
 
@@ -91,26 +92,13 @@ async function carregarDadosPerfil() {
   inputNome.value = nomeInicial;
   inputEmail.value = usuario.email || '';
 
-  const [resPessoas, resFuncionarios, resCinemas] = await Promise.all([
-    apiGet('/pessoa').catch(() => []),
-    apiGet('/funcionario').catch(() => []),
-    apiGet('/cinema').catch(() => []),
-  ]);
-
-  const pessoas = normalizarLista(resPessoas, 'pessoas').map((p) =>
-    Array.isArray(p) ? { cpf: p[0], nome: p[1], email: p[2] } : p
-  );
-
-  const funcionarios = normalizarLista(resFuncionarios, 'funcionarios').map((f) =>
-    Array.isArray(f) ? { cpf: f[0], funcao: f[1], id_cinema: f[2] } : f
-  );
-
-  const cinemas = normalizarLista(resCinemas, 'cinemas').map((c) =>
-    Array.isArray(c) ? { id_cinema: c[0], nome: c[1], localizacao: c[2] } : c
-  );
-
   let cpfReal = usuario.cpf || '';
   if (!cpfReal) {
+    const resPessoas = await apiGet('/pessoa').catch(() => []);
+    const pessoas = normalizarLista(resPessoas, 'pessoas').map((p) =>
+      Array.isArray(p) ? { cpf: p[0], nome: p[1], email: p[2] } : p
+    );
+
     const matchPessoa = pessoas.find(
       (p) => String(p.email || '').toLowerCase() === String(usuario.email || '').toLowerCase()
     );
@@ -121,84 +109,8 @@ async function carregarDadosPerfil() {
   }
 
   inputCpf.value = cpfReal || 'Não informado';
-
-  const registroFunc = funcionarios.find((f) => String(f.cpf) === String(cpfReal));
-  const isFuncionario = usuario.tipo === 'funcionario' || Boolean(registroFunc);
-
-  if (isFuncionario) {
-    usuario.tipo = 'funcionario';
-    const funcaoFinal = registroFunc?.funcao || usuario.funcao || 'Colaborador';
-    const idCinemaFinal = registroFunc?.id_cinema || usuario.id_cinema;
-    const cinemaObj = cinemas.find((c) => Number(c.id_cinema) === Number(idCinemaFinal));
-
-    usuario.funcao = funcaoFinal;
-    if (idCinemaFinal) usuario.id_cinema = idCinemaFinal;
-    localStorage.setItem('bigscreen_user', JSON.stringify(usuario));
-
-    renderizarModoFuncionario(funcaoFinal, cinemaObj?.nome || `Unidade #${idCinemaFinal || '-'}`);
-  } else {
-    localStorage.setItem('bigscreen_user', JSON.stringify(usuario));
-    await carregarAssinaturaCliente(cpfReal, usuario.email);
-  }
-}
-
-function renderizarModoFuncionario(funcao, nomeCinema) {
-  tipoBadgeEl.textContent = `Funcionário · ${funcao}`;
-  tipoBadgeEl.classList.add('perfil-tipo-badge--func');
-  btnTopoDashboard.style.display = 'inline-block';
-
-  document.getElementById('titulo-card-dados').textContent = '🪪 Dados do Colaborador';
-  document.getElementById('subtitulo-card-dados').textContent =
-    'Suas credenciais de acesso e vínculo operacional na rede Big Screen.';
-
-  camposFuncionarioEl.style.display = 'grid';
-  inputFuncao.value = funcao;
-  inputCinema.value = nomeCinema;
-
-  document.getElementById('titulo-card-assinatura').textContent = '🎟️ Passe Funcionário';
-  document.getElementById('subtitulo-card-assinatura').textContent =
-    'Benefício corporativo exclusivo para colaboradores ativos da Big Screen.';
-
-  conteudoAssinaturaEl.innerHTML = `
-    <div class="assinatura-status-box">
-      <div>
-        <span class="assinatura-plano-nome">Clube Big Screen — Colaborador</span>
-        <small style="color: #4ade80;">✓ Isenção de mensalidade e desconto corporativo ativo</small>
-      </div>
-      <span class="assinatura-badge assinatura-badge--ativa">Ativo</span>
-    </div>
-
-    <div class="assinatura-metricas">
-      <div class="metrica-item">
-        <span>Modalidade</span>
-        <strong>Passe Funcionário</strong>
-      </div>
-      <div class="metrica-item">
-        <span>Mensalidade</span>
-        <strong>Isento (Corporativo)</strong>
-      </div>
-      <div class="metrica-item">
-        <span>Cargo Vinculado</span>
-        <strong>${funcao}</strong>
-      </div>
-      <div class="metrica-item">
-        <span>Acesso Administrativo</span>
-        <strong>Liberado</strong>
-      </div>
-    </div>
-
-    <div class="assinatura-acoes">
-      <a href="./funcionario/dashboard.html" class="btn-assinar-agora">
-        📊 Ir para o Dashboard
-      </a>
-      <a
-        href="./cliente/meus_pedidos.html"
-        class="btn-assinar-agora btn-assinar-agora--secundario"
-      >
-        🛍️ Minhas Compras
-      </a>
-    </div>
-  `;
+  localStorage.setItem('bigscreen_user', JSON.stringify(usuario));
+  await carregarAssinaturaCliente(cpfReal, usuario.email);
 }
 
 async function carregarAssinaturaCliente(cpf, email) {

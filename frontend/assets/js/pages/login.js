@@ -55,7 +55,7 @@ form.addEventListener('submit', async (evento) => {
     const usuario = await response.json();
     localStorage.setItem('bigscreen_user', JSON.stringify(usuario));
 
-    if (usuario.tipo === 'funcionario') {
+    if (usuario.tipo === 'gerente' || usuario.tipo === 'funcionario') {
       window.location.href = '../funcionario/dashboard.html';
       return;
     }

@@ -220,6 +220,15 @@ function irParaPlanoDoHash() {
 }
 
 function assinar(idPlano) {
+  const userAtual = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');
+  if (
+    userAtual &&
+    (userAtual.tipo === 'funcionario' || userAtual.tipo === 'gerente' || userAtual.funcao)
+  ) {
+    window.location.href = '../funcionario/dashboard.html';
+    return;
+  }
+
   const plano = PLANOS.find((p) => p.id === idPlano);
   if (!plano) return;
 

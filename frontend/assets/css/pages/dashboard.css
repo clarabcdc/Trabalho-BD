@@ -1,0 +1,79 @@
+.dashboard {
+  padding-block: 2.5rem 4rem;
+}
+
+.dashboard__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dashboard__titulo {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+.dashboard__cinema-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.65;
+  margin: 0 0 0.2rem;
+}
+
+.dashboard__cinema-nome {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.dashboard__cinema-endereco {
+  font-size: 0.95rem;
+  opacity: 0.8;
+  margin: 0;
+}
+
+.dashboard__funcao-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  padding: 1rem 1.35rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-width: 220px;
+}
+
+.dashboard__funcao-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+  margin-bottom: 0.3rem;
+}
+
+.dashboard__funcao-valor {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.dashboard__conteudo {
+  margin-top: 2rem;
+}
+
+@media (max-width: 680px) {
+  .dashboard__topo {
+    flex-direction: column;
+  }
+
+  .dashboard__funcao-box {
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+  }
+}
