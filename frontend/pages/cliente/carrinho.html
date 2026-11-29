@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Carrinho | Big Screen</title>
+
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/pages/carrinho.css" />
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="pagina-carrinho">
+    <!-- COLUNA ESQUERDA: ITENS SALVOS NO CARRINHO -->
+    <section class="coluna-itens">
+      <div class="carrinho-header">
+        <div>
+          <h1>Meu Carrinho</h1>
+          <p id="carrinho-subtitulo">Confira seus ingressos e combos antes de finalizar.</p>
+        </div>
+        <button type="button" id="btn-limpar-carrinho" class="btn-limpar-tudo" style="display: none;">
+          🗑️ Esvaziar carrinho
+        </button>
+      </div>
+
+      <!-- LISTA DE PEDIDOS NO CACHE -->
+      <div id="lista-itens-carrinho" class="itens-lista"></div>
+
+      <!-- ESTADO VAZIO -->
+      <div id="carrinho-vazio" class="carrinho-vazio" style="display: none;">
+        <div class="carrinho-vazio__icone">🛒</div>
+        <h2>Seu carrinho está vazio</h2>
+        <p>Você ainda não adicionou nenhum ingresso ou combo ao carrinho.</p>
+        <a href="./filmes.html" class="btn-explorar">Explorar Filmes em Cartaz</a>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: RESUMO & PAGAMENTO -->
+    <aside class="resumo-carrinho-card" id="aside-resumo" style="display: none;">
+      <div>
+        <div class="resumo-topo">
+          <h2>Finalizar Pedido</h2>
+        </div>
+
+        <!-- STATUS DO LOGIN -->
+        <div id="box-status-login" class="status-login-box"></div>
+
+        <!-- FORMA DE PAGAMENTO -->
+        <div class="pagamento-grupo">
+          <span class="pagamento-label">Forma de Pagamento</span>
+          <div class="formas-lista">
+            <label class="forma-opcao selecionada">
+              <input type="radio" name="forma_pagamento" value="PIX" checked />
+              <span>💠 PIX (Aprovação imediata)</span>
+            </label>
+            <label class="forma-opcao">
+              <input type="radio" name="forma_pagamento" value="Cartão de Crédito" />
+              <span>💳 Cartão de Crédito</span>
+            </label>
+            <label class="forma-opcao">
+              <input type="radio" name="forma_pagamento" value="Cartão de Débito" />
+              <span>🏦 Cartão de Débito</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="resumo-rodape">
+        <div class="resumo-linha">
+          <span>Pedidos no carrinho</span>
+          <strong id="resumo-qtd-pedidos">0</strong>
+        </div>
+        <div class="resumo-linha">
+          <span>Ingressos</span>
+          <strong id="resumo-subtotal-ingressos">R$ 0,00</strong>
+        </div>
+        <div class="resumo-linha">
+          <span>Bomboniere</span>
+          <strong id="resumo-subtotal-bomboniere">R$ 0,00</strong>
+        </div>
+        <div class="resumo-linha resumo-linha--total">
+          <span>Total Geral</span>
+          <strong id="resumo-total-geral">R$ 0,00</strong>
+        </div>
+
+        <button type="button" id="btn-finalizar-carrinho" class="btn-finalizar">
+          Finalizar Compra
+        </button>
+        <a href="./filmes.html" class="btn-continuar-comprando">Continuar escolhendo filmes</a>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="../../assets/js/pages/carrinho.js"></script>
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: '', basePath: '../..' });
+  </script>
+</body>
+</html>
