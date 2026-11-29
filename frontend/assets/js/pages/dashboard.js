@@ -215,6 +215,40 @@ async function abrirModalVendasFilme(user, filme, dataInicio, dataFim) {
   }
 }
 
+
+const CARD_POR_CLUBE = { basic: 'card-light', plus: 'card-featured', vip: 'card-glass' };
+async function carregarResumoAssinaturas() {
+  const assinaturas = await apiGet('/cliente/assinatura');
+  const por_clube = {};
+
+  assinaturas
+    .filter((a) => a.status_assinatura === 'Ativo')
+    .forEach((a) => {
+      por_clube[a.plano] = (por_clube[a.plano] || 0) + 1;
+    });
+
+  const niveis = Object.keys(CARD_POR_CLUBE);
+  document.getElementById('resumo-assinaturas').innerHTML = Object.entries(por_clube)
+    .map(([plano, ativos]) => {
+      const nome = plano.toLowerCase();
+      const chave = niveis.find((k) => nome.includes(k)) || 'basic';
+      return { plano, ativos, chave };
+    })
+
+    
+    .sort((a, b) => niveis.indexOf(a.chave) - niveis.indexOf(b.chave))
+    .map((item) => `
+      <article class="plan ${CARD_POR_CLUBE[item.chave]} plan--${item.chave}">
+        <h2 class="plan__name">${escaparHtml(item.plano)}</h2>
+        <div class="plan__price">
+          <span class="plan__value">${item.ativos}</span>
+          <span class="plan__period">${item.ativos === 1 ? 'assinante' : 'assinantes'}</span>
+        </div>
+      </article>
+    `)
+    .join('');
+}
+
 function iniciarFiltroFilmesCartaz(user) {
   const form = document.getElementById('form-filtro-cartaz');
   const inputInicio = document.getElementById('data-inicio');
@@ -347,4 +381,5 @@ function iniciarFiltroFilmesCartaz(user) {
   });
 
   carregarDadosPeriodo();
+  carregarResumoAssinaturas();
 }
