@@ -14,15 +14,15 @@ CREATE TABLE clube (
 );
 
 CREATE TABLE cliente (
-    cpf VARCHAR(14) PRIMARY KEY,
+    cpf VARCHAR(14) PRIMARY KEY
 );
 
-CREATE TABLE assina (
+CREATE TABLE assinatura (
     cpf VARCHAR(14) PRIMARY KEY,
-    cod_clube INT UNIQUE,
+    cod_clube INT,
     status_assinatura VARCHAR(30),
     data_ass DATE,
-    FOREIGN KEY (cpf) REFERENCES pessoa(cpf) ON DELETE CASCADE,
+    FOREIGN KEY (cpf) REFERENCES cliente(cpf) ON DELETE CASCADE,
     FOREIGN KEY (cod_clube) REFERENCES clube(cod)
 )
 

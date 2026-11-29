@@ -73,7 +73,12 @@ INSERT INTO clube (tipo) VALUES
 
 
 -- 30 clientes (cada cod_clube é UNIQUE conforme sua definição de tabela)
-INSERT INTO cliente (cpf, cod_clube, status_assinatura, data_ass) VALUES
+
+-- CONSERTAR ISSO AQUI--
+
+
+
+INSERT INTO cliente (cpf) VALUES
 ('111.111.111-11', 1, 'Ativo', '2026-01-15'),
 ('222.222.222-22', 2, 'Ativo', '2026-02-10'),
 ('333.333.333-33', 3, 'Ativo', '2026-03-05'),
@@ -104,6 +109,19 @@ INSERT INTO cliente (cpf, cod_clube, status_assinatura, data_ass) VALUES
 ('647.258.771-88', 2, 'Ativo', '2026-07-13'),
 ('413.301.756-82', 2, 'Ativo', '2026-01-18'),
 ('052.589.831-94', 1, 'Inativo', '2025-11-11');
+
+
+
+INSERT INTO assinatura (cpf, cod_clube, status_assinatura, data_ass) VALUES 
+
+
+
+
+-- FIM DO CONSERTO --
+
+
+
+
 
 -- 45 mensalidades (referenciando os clubes 1 a 3)
 INSERT INTO mensalidade (cod_clube, mes, ano, valor) VALUES

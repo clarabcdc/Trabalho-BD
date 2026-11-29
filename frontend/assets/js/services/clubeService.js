@@ -10,7 +10,6 @@ async function requisicao(endpoint, opcoes = {}) {
   try {
     corpo = await resposta.json();
   } catch {
-    // resposta sem corpo JSON
   }
 
   if (!resposta.ok) {
@@ -18,14 +17,11 @@ async function requisicao(endpoint, opcoes = {}) {
   }
   return corpo;
 }
-
-// O backend pode devolver cada linha como objeto ou como lista de valores
 function comoObjeto(linha, colunas) {
   if (!Array.isArray(linha)) return linha;
   return Object.fromEntries(colunas.map((coluna, i) => [coluna, linha[i]]));
 }
 
-/* ---------- Chamadas à API ---------- */
 
 export async function listarClubes() {
   const dados = await requisicao('/clube');
@@ -43,10 +39,9 @@ export async function buscarClientePorEmail(email) {
   return dados.find((c) => String(c.email).toLowerCase() === String(email).toLowerCase()) || null;
 }
 
-// Cria o Pedido + Pagamento da mensalidade e ativa a assinatura (uma transação no backend)
 export function pagarAssinatura(cpf, codClube, forma) {
   return requisicao('/cliente/assinatura', {
-    method: 'POST',
+    method: 'PUT',
     body: JSON.stringify({ cpf, cod_clube: codClube, forma }),
   });
 }
@@ -58,9 +53,7 @@ export function cancelarAssinatura(cpf) {
   });
 }
 
-/* ---------- Funções de apoio compartilhadas pelas páginas ---------- */
 
-// Mensalidade do mês atual; se não houver, a mais recente cadastrada
 export function mensalidadeDoClube(mensalidades, cod) {
   const hoje = new Date();
   const doClube = mensalidades.filter((m) => Number(m.cod_clube) === Number(cod));
