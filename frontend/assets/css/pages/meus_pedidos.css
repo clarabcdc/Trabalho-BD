@@ -1,0 +1,31 @@
+.meus_pedidos {
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.ingresso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #eee;
+  padding: 16px;
+}
+
+
+
+button {
+  padding: 6px 12px;
+}
+
+button:hover {
+  color: #c91c1c;
+}
