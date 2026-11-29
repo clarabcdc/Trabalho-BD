@@ -487,6 +487,126 @@ body {
   color: #d9232e;
 }
 
+/* ================= MODAL ANIMADO DE FEEDBACK ================= */
+.bs-feedback-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 11, 14, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.bs-feedback-overlay.visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bs-feedback-card {
+  background: #14161d;
+  border: 1px solid #262934;
+  border-radius: 16px;
+  padding: 32px 28px 26px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  position: relative;
+  overflow: hidden;
+  transform: scale(0.85) translateY(14px);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bs-feedback-overlay.visivel .bs-feedback-card {
+  transform: scale(1) translateY(0);
+}
+
+.bs-feedback-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.bs-feedback-icon-wrap.sucesso {
+  background: rgba(22, 163, 74, 0.16);
+  color: #4ade80;
+  border: 2px solid #22c55e;
+}
+
+.bs-feedback-icon-wrap.erro {
+  background: rgba(217, 35, 46, 0.16);
+  color: #f87171;
+  border: 2px solid #d9232e;
+}
+
+.bs-feedback-icon-wrap::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: bsPulseRing 1.2s ease-out infinite;
+}
+
+@keyframes bsPulseRing {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+.bs-feedback-title {
+  color: #f9fafb;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.bs-feedback-sub {
+  color: #9ca3af;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.bs-feedback-bar-bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bs-feedback-bar-fill {
+  height: 100%;
+  width: 100%;
+}
+
+.bs-feedback-bar-fill.sucesso {
+  background: #22c55e;
+  animation: bsProgressShrink linear forwards;
+}
+
+.bs-feedback-bar-fill.erro {
+  background: #d9232e;
+  animation: bsProgressShrink linear forwards;
+}
+
+@keyframes bsProgressShrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
 /* ================= BARRA FIXA INFERIOR ================= */
 .barra-inferior {
   position: fixed;
