@@ -10,7 +10,8 @@ def get_clientes():
     # Lê filtros opcionais da URL se vazios significam sem filtro
     cpf = request.args.get("cpf", "")
     nome = request.args.get("nome", "")
-    tuplas = ClienteDatabase().get_clientes(cpf, nome)
+    email = request.args.get("email", "")
+    tuplas = ClienteDatabase().get_clientes(cpf, nome, email)
 
     # default=str evita erro ao serializar datas ou outros tipos em JSON
     return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
@@ -39,6 +40,18 @@ def assinar_clube():
     if not ok:
         return jsonify("erro: não foi possível assinar o clube"), 400
     return jsonify("Assinatura realizada"), 200
+
+
+@cliente_blueprint.route("/cliente/assinatura", methods=["POST"])
+def assinar_com_pagamento():
+    # Cobra a mensalidade (Pedido + Pagamento) e ativa a assinatura do cliente
+    dados = request.get_json() or {}
+    resultado, erro = ClienteDatabase().assinar_com_pagamento(
+        dados.get("cpf"), dados.get("cod_clube"), dados.get("forma")
+    )
+    if erro:
+        return jsonify(f"erro: {erro}"), 400
+    return jsonify(resultado), 201
 
 
 @cliente_blueprint.route("/cliente/cancelar", methods=["PUT"])
