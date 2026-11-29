@@ -27,8 +27,34 @@
             </aside>
         </section>
 
-        <!-- Área reservada para os próximos módulos -->
-        <section id="dashboard-conteudo" class="dashboard__conteudo"></section>
+        <!-- Módulos visíveis para TODOS os funcionários -->
+        <section id="modulos-operacionais" class="dashboard__conteudo">
+            <div class="cartaz-header">
+                <div>
+                    <h2 class="cartaz-header__titulo">Filmes em Cartaz na Unidade</h2>
+                </div>
+
+                <form id="form-filtro-cartaz" class="cartaz-filtro">
+                    <div class="cartaz-filtro__campo">
+                        <label for="data-inicio">Data de início</label>
+                        <input type="date" id="data-inicio" required />
+                    </div>
+
+                    <div class="cartaz-filtro__campo">
+                        <label for="data-fim">Data de fim</label>
+                        <input type="date" id="data-fim" required />
+                    </div>
+
+                    <button type="submit" class="btn-entrar cartaz-filtro__btn">Consultar</button>
+                </form>
+            </div>
+
+            <p id="cartaz-status" class="cartaz-status"></p>
+            <div id="lista-filmes-cartaz" class="cartaz-grid"></div>
+        </section>
+
+        <!-- Módulos visíveis APENAS para Gerente de Unidade -->
+        <section id="modulos-gerencia" class="dashboard__conteudo" hidden></section>
     </main>
 
     <script type="module">

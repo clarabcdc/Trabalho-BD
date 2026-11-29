@@ -77,3 +77,146 @@
     width: 100%;
   }
 }
+
+.cartaz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.cartaz-header__titulo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.cartaz-header__subtitulo {
+  font-size: 0.9rem;
+  opacity: 0.75;
+  margin: 0;
+}
+
+.cartaz-filtro {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.cartaz-filtro__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cartaz-filtro__campo label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.cartaz-filtro__campo input[type="date"] {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.cartaz-filtro__btn {
+  padding: 0.65rem 1.2rem;
+  cursor: pointer;
+}
+
+.cartaz-status {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin: 0 0 1.25rem;
+}
+
+.cartaz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+
+.cartaz-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cartaz-card__poster {
+  width: 84px;
+  height: 124px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.cartaz-card__corpo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+}
+
+.cartaz-card__badges {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.cartaz-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cartaz-badge--formato {
+  background: rgba(217, 35, 46, 0.22);
+  color: #f87171;
+}
+
+.cartaz-card__titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.cartaz-card__meta {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  margin: 0 0 0.2rem;
+}
+
+.cartaz-card__rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+}
+
+.cartaz-card__dias-label {
+  opacity: 0.7;
+  font-size: 0.75rem;
+}
+
+.cartaz-card__dias-lista {
+  line-height: 1.4;
+}
