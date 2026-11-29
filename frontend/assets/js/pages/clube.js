@@ -1,10 +1,23 @@
-import { apiGet } from '../services/api.js';
+import {
+  listarClubes,
+  listarMensalidades,
+  mensalidadeDoClube,
+  formatarPreco,
+  escaparHtml,
+  cancelarAssinatura,
+} from '../services/clubeService.js';
+import {
+  obterClienteLogado,
+  salvarPlanoPendente,
+  definirRetornoAssinatura,
+  obterAssinaturaAtiva,
+  limparAssinaturaAtiva,
+} from '../services/clubeFluxo.js';
 
-/* Planos (mesmos nomes/tags da home).
-   Se o backend responder, o valor é substituído pela mensalidade do mês atual. */
 const PLANOS = [
   {
     id: 'basic',
+    cod: 1,
     tag: 'Essencial',
     nome: 'BIG BASIC',
     surface: 'card-light',
@@ -19,6 +32,7 @@ const PLANOS = [
   },
   {
     id: 'plus',
+    cod: 2,
     tag: 'Favorito',
     nome: 'BIG PLUS',
     surface: 'card-featured',
@@ -35,6 +49,7 @@ const PLANOS = [
   },
   {
     id: 'vip',
+    cod: 3,
     tag: 'Premium',
     nome: 'BIG VIP',
     surface: 'card-glass',
@@ -53,14 +68,11 @@ const PLANOS = [
 const formatar = (v) =>
   Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/* Busca o valor real no backend (/clube + /clube/mensalidade).
-   Casa o plano pelo texto do campo "tipo" (ex.: "BIG PLUS" ou "plus"). */
 async function carregarValores() {
   try {
-    const hoje = new Date();
     const [clubes, mensalidades] = await Promise.all([
-      apiGet('/clube'),
-      apiGet(`/clube/mensalidade?mes=${hoje.getMonth() + 1}&ano=${hoje.getFullYear()}`),
+      listarClubes(),
+      listarMensalidades(),
     ]);
 
     PLANOS.forEach((plano) => {
@@ -68,11 +80,12 @@ async function carregarValores() {
         String(c.tipo || '').toLowerCase().includes(plano.id)
       );
       if (!clube) return;
-      const mensalidade = (mensalidades || []).find(
-        (m) => String(m.cod_clube) === String(clube.cod)
-      );
-      if (mensalidade && mensalidade.valor != null) plano.valor = Number(mensalidade.valor);
-      plano.cod = clube.cod; // guardado para a futura rota de adesão
+      plano.cod = clube.cod ?? plano.cod;
+
+      const mensal = mensalidadeDoClube(mensalidades || [], clube.cod);
+      if (mensal && mensal.valor != null) {
+        plano.valor = Number(mensal.valor);
+      }
     });
   } catch (erro) {
     console.warn('Backend indisponível; usando valores padrão dos planos.', erro);
@@ -83,29 +96,115 @@ function renderPlano(p) {
   const [inteiro, centavos] = formatar(p.valor).split(',');
   return `
     <article class="plan ${p.surface} plan--${p.id}" id="plano-${p.id}">
-      ${p.ribbon ? `<span class="plan__ribbon">${p.ribbon}</span>` : ''}
-      <span class="plan__tag">${p.tag}</span>
-      <h2 class="plan__name">${p.nome}</h2>
+      ${p.ribbon ? `<span class="plan__ribbon">${escaparHtml(p.ribbon)}</span>` : ''}
+      <span class="plan__tag">${escaparHtml(p.tag)}</span>
+      <h2 class="plan__name">${escaparHtml(p.nome)}</h2>
 
       <div class="plan__price">
         <span class="plan__currency">R$</span>
         <span class="plan__value">${inteiro}<small style="font-size:.45em">,${centavos}</small></span>
         <span class="plan__period">/mês</span>
       </div>
-      <p class="plan__desc">${p.descricao}</p>
+      <p class="plan__desc">${escaparHtml(p.descricao)}</p>
 
       <div class="plan__divider"></div>
       <ul class="plan__perks">
-        ${p.vantagens.map((v) => `<li class="plan__perk">${v}</li>`).join('')}
+        ${p.vantagens.map((v) => `<li class="plan__perk">${escaparHtml(v)}</li>`).join('')}
       </ul>
 
-      <button class="btn btn--uppercase plan__cta ${p.btn}" data-plano="${p.id}">
-        Assinar ${p.nome}
+      <button type="button" class="btn btn--uppercase plan__cta ${p.btn}" data-plano="${p.id}">
+        Assinar ${escaparHtml(p.nome)}
       </button>
     </article>`;
 }
 
-/* Atalho: chega com #plano-plus na URL → rola até o card e destaca */
+function renderizarVisaoAssinante(assinatura, mostrarPlanos = false) {
+  const painel = document.getElementById('assinante-painel');
+  const grid = document.getElementById('plans-grid');
+  if (!painel || !grid) return;
+
+  if (!assinatura || mostrarPlanos) {
+    painel.hidden = true;
+    grid.hidden = false;
+    return;
+  }
+
+  const planoBase = PLANOS.find((p) => p.id === assinatura.id || p.nome === assinatura.nome) || {};
+  const isVip =
+    assinatura.id === 'vip' || String(assinatura.nome || '').toUpperCase().includes('VIP');
+  const vantagens =
+    Array.isArray(assinatura.vantagens) && assinatura.vantagens.length
+      ? assinatura.vantagens
+      : (planoBase.vantagens || []);
+
+  painel.hidden = false;
+  grid.hidden = true;
+
+  painel.innerHTML = `
+    <div class="assinante-card ${isVip ? 'assinante-card--vip' : ''}">
+      <div class="assinante-card__topo">
+        <div>
+          <span class="assinante-status">✓ Assinatura ${escaparHtml(assinatura.status || 'Ativa')}</span>
+          <h2 class="assinante-card__titulo">${escaparHtml(assinatura.nome)}</h2>
+        </div>
+        <button type="button" class="btn btn--outline btn--sm" id="btn-alternar-planos">
+          Ver / Trocar Planos
+        </button>
+      </div>
+
+      <div class="assinante-card__detalhes">
+        <div class="assinante-dado">
+          <span class="assinante-dado__rotulo">Titular</span>
+          <span class="assinante-dado__valor">${escaparHtml(assinatura.titular || 'Cliente')}</span>
+        </div>
+        <div class="assinante-dado">
+          <span class="assinante-dado__rotulo">Data de Ativação</span>
+          <span class="assinante-dado__valor">${escaparHtml(assinatura.dataAssinatura || '-')}</span>
+        </div>
+        <div class="assinante-dado">
+          <span class="assinante-dado__rotulo">Mensalidade</span>
+          <span class="assinante-dado__valor">${formatarPreco(assinatura.valor)}/mês</span>
+        </div>
+        <div class="assinante-dado">
+          <span class="assinante-dado__rotulo">Pagamento</span>
+          <span class="assinante-dado__valor">${escaparHtml(assinatura.formaPagamento || '-')}</span>
+        </div>
+      </div>
+
+      <div>
+        <span class="assinante-dado__rotulo">Benefícios ativos</span>
+        <ul class="plan__perks" style="margin-top: 0.75rem; margin-bottom: 0;">
+          ${vantagens.map((v) => `<li class="plan__perk">${escaparHtml(v)}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="assinante-card__acoes">
+        <a href="./filmes.html" class="btn btn--primary btn--sm">Explorar Filmes</a>
+        <button type="button" class="btn btn--outline btn--sm" id="btn-cancelar-assinatura">
+          Cancelar Assinatura
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-alternar-planos')?.addEventListener('click', () => {
+    renderizarVisaoAssinante(assinatura, true);
+  });
+
+  document.getElementById('btn-cancelar-assinatura')?.addEventListener('click', async () => {
+    const cliente = obterClienteLogado();
+    const cpf = cliente?.cpf ?? cliente?.cpf_cliente ?? assinatura.cpf ?? null;
+    try {
+      if (cpf) {
+        await cancelarAssinatura(cpf).catch(() => null);
+      }
+    } finally {
+      limparAssinaturaAtiva();
+      renderizarVisaoAssinante(null, false);
+    }
+  });
+}
+
 function irParaPlanoDoHash() {
   const id = location.hash.slice(1);
   const alvo = id && document.getElementById(id);
@@ -122,57 +221,28 @@ function irParaPlanoDoHash() {
 
 function assinar(idPlano) {
   const plano = PLANOS.find((p) => p.id === idPlano);
-  const usuario = JSON.parse(localStorage.getItem('bigscreen_user'));
-  const nota = document.getElementById('plans-note');
+  if (!plano) return;
 
+  salvarPlanoPendente(plano);
+  definirRetornoAssinatura('../cliente/compra.html?fluxo=assinatura');
+
+  const usuario = obterClienteLogado();
   if (!usuario) {
-    localStorage.setItem('bigscreen_plano_escolhido', idPlano);
-    window.location.href = '../auth/login.html';
+    window.location.href = '../auth/cadastro.html?fluxo=assinatura';
     return;
   }
 
-  // TODO: chamar a rota de adesão do backend quando ela existir (plano.cod)
-  nota.hidden = false;
-  nota.textContent = `Plano ${plano.nome} selecionado! Em breve a adesão será confirmada aqui.`;
+  window.location.href = './compra.html?fluxo=assinatura';
 }
 
 export async function initClube() {
   const grid = document.getElementById('plans-grid');
   if (!grid) return;
 
-/* Busca o valor real no backend. O backend devolve listas:
-   clube = [cod, tipo]   mensalidade = [cod_clube, mes, ano, valor]
-   Usa a mensalidade mais recente de cada clube. */
-async function carregarValores() {
-  try {
-    const [clubes, mensalidades] = await Promise.all([
-      apiGet('/clube'),
-      apiGet('/clube/mensalidade'),
-    ]);
+  await carregarValores();
+  grid.innerHTML = PLANOS.map(renderPlano).join('');
 
-    const lerClube = (c) => (Array.isArray(c) ? { cod: c[0], tipo: c[1] } : c);
-    const lerMensal = (m) =>
-      Array.isArray(m) ? { cod_clube: m[0], mes: m[1], ano: m[2], valor: m[3] } : m;
-
-    const listaClubes = (clubes || []).map(lerClube);
-    const listaMensais = (mensalidades || []).map(lerMensal);
-
-    PLANOS.forEach((plano) => {
-      const clube = listaClubes.find((c) =>
-        String(c.tipo || '').toLowerCase().includes(plano.id)
-      );
-      if (!clube) return;
-      plano.cod = clube.cod; // necessário para assinar
-
-      const doClube = listaMensais
-        .filter((m) => String(m.cod_clube) === String(clube.cod))
-        .sort((a, b) => (b.ano - a.ano) || (b.mes - a.mes));
-      if (doClube.length) plano.valor = Number(doClube[0].valor);
-    });
-  } catch (erro) {
-    console.warn('Backend indisponível; usando valores padrão dos planos.', erro);
-  }
-}
+  renderizarVisaoAssinante(obterAssinaturaAtiva(), false);
 
   grid.addEventListener('click', (e) => {
     const btn = e.target.closest('.plan__cta');

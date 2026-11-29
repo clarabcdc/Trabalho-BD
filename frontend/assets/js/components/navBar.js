@@ -1,76 +1,67 @@
-export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
-  const headerEl = document.getElementById('header');
-  if (!headerEl) return;
+import { API_BASE_URL } from '../services/api.js';
+// [Assinatura] Importa funções para saber se o usuário veio da tela de planos
+import { obterPlanoPendente, definirRetornoAssinatura } from '../services/clubeFluxo.js';
 
-  const carrinho = JSON.parse(localStorage.getItem('bigscreen_carrinho')) || [];
-  const totalItens = carrinho.reduce((acc, item) => acc + (item.quantidade || 1), 0);
-  const usuarioLogado = JSON.parse(localStorage.getItem('bigscreen_user'));
+const form = document.getElementById('form-cadastro');
+const inputNome = document.getElementById('nome');
+const inputEmail = document.getElementById('email');
+const inputCPF = document.getElementById('cpf');
+const inputFuncao = document.getElementById('funcao');
+const inputFilial = document.getElementById('id_cinema');
 
-  const links = [
-    { id: 'home', label: 'Home', href: `${basePath}/index.html` },
-    { id: 'filmes', label: 'Filmes', href: `${basePath}/pages/cliente/filmes.html` },
-    { id: 'assinatura', label: 'Assinatura', href: `${basePath}/pages/cliente/clube.html` },
-    { id: 'novidades', label: 'Novidades', href: `${basePath}/index.html#em-alta` },
-    { id: 'produtos', label: 'Produtos', href: `${basePath}/pages/cliente/carrinho.html` },
-  ];
+// [Assinatura] Checa se o cadastro começou a partir da escolha de um plano do clube
+const params = new URLSearchParams(window.location.search);
+const planoPendente = obterPlanoPendente();
+const fluxoAssinatura = params.get('fluxo') === 'assinatura' || Boolean(planoPendente);
 
-  const navLinksHTML = links
-    .map(
-      (link) => `
-      <a 
-        href="${link.href}" 
-        class="navbar__link ${activePage === link.id ? 'navbar__link--active' : ''}"
-      >
-        ${link.label}
-      </a>
-    `
-    )
-    .join('');
+if (fluxoAssinatura) {
+  // [Assinatura] Salva o caminho do pagamento para redirecionar assim que o usuário logar
+  definirRetornoAssinatura('../cliente/compra.html?fluxo=assinatura');
 
-  headerEl.innerHTML = `
-    <header class="navbar">
-      <a href="${basePath}/index.html" class="navbar__logo">
-        <img 
-          src="${basePath}/assets/img/icons/Popcorn.svg" 
-          alt="Logo Big Screen" 
-          class="navbar__logo-img"
-        />
-        <span class="navbar__logo-text">
-          <span>BIG</span>
-          <span>SCREEN</span>
-        </span>
-      </a>
-
-      <nav class="navbar__nav" aria-label="Navegação principal">
-        ${navLinksHTML}
-      </nav>
-
-      <div class="navbar__actions">
-        <a 
-          href="${basePath}/pages/cliente/carrinho.html" 
-          class="navbar__cart" 
-          aria-label="Carrinho de compras"
-        >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          <span class="navbar__cart-badge ${totalItens === 0 ? 'navbar__cart-badge--hidden' : ''}">
-            ${totalItens}
-          </span>
-        </a>
-
-        ${
-          usuarioLogado
-            ? `<a href="${
-                usuarioLogado.tipo === 'funcionario'
-                  ? `${basePath}/pages/funcionario/dashboard.html`
-                  : `${basePath}/pages/cliente/meus_pedidos.html`
-              }" class="btn-entrar">${usuarioLogado.nome.split(' ')[0]}</a>`
-            : `<a href="${basePath}/pages/auth/login.html" class="btn-entrar">Entrar</a>`
-        }
-      </div>
-    </header>
-  `;
+  // [Assinatura] Mostra um aviso no topo do formulário lembrando qual plano foi escolhido
+  if (form && planoPendente && !document.getElementById('contexto-assinatura')) {
+    const aviso = document.createElement('div');
+    aviso.id = 'contexto-assinatura';
+    aviso.className = 'assinatura-contexto';
+    aviso.innerHTML = `
+      <span>Plano selecionado: <strong>${planoPendente.nome}</strong></span>
+      <span>Após criar a conta, você seguirá para o pagamento.</span>
+    `;
+    form.prepend(aviso);
+  }
 }
+
+// Vê quando um cadastro foi feito
+form.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  // Enviando requisição POST
+  try {
+    const response = await fetch(`${API_BASE_URL}/cadastro`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        tipo: document.querySelector('input[name="tipo"]:checked').value,
+        nome: inputNome.value,
+        email: inputEmail.value,
+        cpf: inputCPF.value,
+        funcao: inputFuncao.value,
+        id_cinema: inputFilial.value,
+      }),
+    });
+
+    if (!response.ok) {
+      alert('Erro ao enviar a solicitação de cadastro.');
+      return;
+    }
+
+    await response.json();
+
+    // [Assinatura] Se veio do clube, mantém o parâmetro na URL do login; senão segue o fluxo normal
+    window.location.href = fluxoAssinatura ? 'login.html?fluxo=assinatura' : 'login.html';
+  } catch (erro) {
+    alert('Erro ao enviar a solicitação de cadastro.');
+  }
+});
