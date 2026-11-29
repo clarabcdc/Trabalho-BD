@@ -4,8 +4,6 @@ const form = document.getElementById('form-cadastro');
 const inputNome = document.getElementById('nome');
 const inputEmail = document.getElementById('email');
 const inputCPF = document.getElementById('cpf');
-const inputFuncao = document.getElementById('funcao');
-const inputFilial = document.getElementById('id_cinema');
 
 
 
@@ -22,19 +20,18 @@ form.addEventListener('submit', async (evento) => {
         'Content-Type': 'application/json' 
     },
       body: JSON.stringify({
-        tipo: document.querySelector('input[name="tipo"]:checked').value,
         nome: inputNome.value,
         email: inputEmail.value,
         cpf: inputCPF.value,
-        funcao: inputFuncao.value,
-        id_cinema: inputFilial.value
+
       }),
     });
 
     if (!response.ok) {
-            alert('Erro ao enviar a solicitação de cadastro.');
+        console.log('status:', response.status, await response.text());
+        alert('Erro ao enviar a solicitação de cadastro.');
         return;
-        }
+    }
 
 
     const usuario = await response.json();
