@@ -36,10 +36,11 @@ class ClienteDatabase():
 
         return self.db.execute_select_all(query, tuple(params))
 
-
-
-    def post_cliente(self, cpf, nome, email, senha):
-        existe = self.db.execute_select_one( "SELECT 1 FROM funcionario WHERE cpf = %s", (cpf,))
+    def post_cliente(self, cpf, nome, email, senha=""):
+        # Quem é funcionário não pode ser cliente
+        existe = self.db.execute_select_one(
+            "SELECT 1 FROM funcionario WHERE cpf = %s", (cpf,)
+        )
         if existe:
             return False
 

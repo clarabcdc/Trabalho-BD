@@ -37,6 +37,12 @@ CREATE TABLE mensalidade (
     FOREIGN KEY (cod_clube) REFERENCES clube(cod) ON DELETE CASCADE
 );
 
+CREATE TABLE usuario (
+    cpf VARCHAR(14) PRIMARY KEY,
+    senha VARCHAR(255) NOT NULL,
+    FOREIGN KEY (cpf) REFERENCES pessoa(cpf) ON DELETE CASCADE
+);
+
 -- ==========================================
 -- 2. ESTRUTURA FÍSICA DO CINEMA E EQUIPE
 -- ==========================================
