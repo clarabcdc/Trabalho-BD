@@ -11,7 +11,7 @@
   margin: 0 auto 2.5rem auto;
 }
 
-/* Barra de busca idêntica à de filmes.css */
+/* Barra de busca da parte dos filmes */
 .busca-wrapper {
   position: relative;
   display: flex;
@@ -48,7 +48,7 @@
   border-color: var(--border-light);
 }
 
-/* Cabeçalho da seção */
+/* Cabeçalho */
 .produtos__header {
   text-align: center;
   margin-bottom: 2.25rem;
@@ -61,10 +61,6 @@
   margin-bottom: 0.4rem;
 }
 
-.produtos__subtitulo {
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
-}
 
 /* Lista vertical de Cards (coerente com o protótipo da bomboniere) */
 .produtos__lista {
@@ -166,10 +162,6 @@
   transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.btn-adicionar:hover {
-  background-color: #c81e1e;
-  box-shadow: 0 4px 14px rgba(224, 36, 36, 0.35);
-}
 
 .btn-adicionar:active {
   transform: scale(0.96);

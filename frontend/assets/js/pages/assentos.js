@@ -158,9 +158,6 @@ function preencherInfos(filme, cinema, sala) {
   const [, mes, dia] = sessao.dia.split('-');
   const dataFmt = dia && mes ? `${dia}/${mes}` : sessao.dia;
 
-  document.getElementById('top-cinema-sala').textContent = `${nomeCinema} - SALA ${sessao.id_sala} - ${formato}`;
-  document.getElementById('top-dia').textContent = dataFmt;
-  document.getElementById('top-horario').textContent = hora;
 
   if (filme) {
     document.getElementById('resumo-poster').src = filme.poster;
