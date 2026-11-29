@@ -1,0 +1,242 @@
+.pagina-equipe {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.equipe-header {
+  margin-bottom: 1.75rem;
+}
+
+.equipe-tag {
+  display: inline-block;
+  background: rgba(217, 35, 46, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(217, 35, 46, 0.4);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+}
+
+.equipe-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+  color: #ffffff;
+}
+
+.equipe-subtitulo {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.95rem;
+}
+
+.equipe-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .equipe-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.equipe-card {
+  background: #171a21;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.equipe-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+
+.equipe-aviso-senha {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #bfdbfe;
+  font-size: 0.82rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  margin: 0 0 1.1rem;
+}
+
+.equipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.equipe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: #d1d5db;
+}
+
+.equipe-field input,
+.equipe-field select {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #0f1116;
+  color: #ffffff;
+  font-size: 0.92rem;
+}
+
+.equipe-field input[readonly] {
+  color: #9ca3af;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.equipe-field input:focus,
+.equipe-field select:focus {
+  outline: none;
+  border-color: #d9232e;
+}
+
+.equipe-feedback {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+.equipe-feedback.erro {
+  background: rgba(217, 35, 46, 0.14);
+  border: 1px solid rgba(217, 35, 46, 0.45);
+  color: #fca5a5;
+}
+
+.equipe-feedback.sucesso {
+  background: rgba(22, 163, 74, 0.14);
+  border: 1px solid rgba(22, 163, 74, 0.45);
+  color: #86efac;
+}
+
+.btn-cadastrar-func {
+  margin-top: 0.25rem;
+  background: #d9232e;
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.btn-cadastrar-func:hover {
+  background: #b91c26;
+}
+
+.btn-cadastrar-func:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.equipe-lista-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.equipe-lista-topo h2 {
+  margin: 0;
+}
+
+.equipe-contador {
+  font-size: 0.82rem;
+  color: #9ca3af;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+.tabela-wrapper {
+  overflow-x: auto;
+}
+
+.tabela-equipe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabela-equipe th,
+.tabela-equipe td {
+  text-align: left;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tabela-equipe th {
+  color: #9ca3af;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabela-equipe td {
+  color: #e5e7eb;
+}
+
+.badge-funcao {
+  display: inline-block;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f4f6;
+}
+
+.badge-funcao--gerente {
+  background: rgba(217, 35, 46, 0.18);
+  color: #fca5a5;
+}
+
+.col-acoes {
+  text-align: right !important;
+}
+
+.btn-remover-func {
+  background: rgba(217, 35, 46, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(217, 35, 46, 0.35);
+  padding: 0.42rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-remover-func:hover {
+  background: #d9232e;
+  color: #ffffff;
+}
+
+.tag-voce {
+  font-size: 0.78rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.tabela-vazia {
+  text-align: center !important;
+  color: #9ca3af !important;
+  padding: 2rem 1rem !important;
+}

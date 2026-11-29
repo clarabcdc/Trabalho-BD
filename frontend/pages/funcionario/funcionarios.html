@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciar Equipe | Big Screen</title>
+
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/pages/funcionarios.css" />
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="pagina-equipe">
+    <header class="equipe-header">
+      <div>
+        <span class="equipe-tag" id="badge-filial">Filial</span>
+        <h1>Gerenciar Funcionários</h1>
+        <p class="equipe-subtitulo">
+        </p>
+      </div>
+    </header>
+
+    <div class="equipe-grid">
+      <!-- COLUNA ESQUERDA: FORMULÁRIO DE INSERÇÃO -->
+      <section class="equipe-card">
+        <h2>Novo Funcionário</h2>
+        <p class="equipe-aviso-senha">
+          A senha inicial de acesso será o próprio <strong>CPF</strong> do colaborador.
+        </p>
+
+        <form id="form-novo-funcionario" class="equipe-form">
+          <label class="equipe-field">
+            <span>CPF *</span>
+            <input type="text" id="func-cpf" placeholder="000.000.000-00" maxlength="14" required />
+          </label>
+
+          <label class="equipe-field">
+            <span>Nome completo *</span>
+            <input type="text" id="func-nome" placeholder="Ex: Carlos Andrade" required />
+          </label>
+
+          <label class="equipe-field">
+            <span>E-mail corporativo *</span>
+            <input type="email" id="func-email" placeholder="carlos@bigscreen.com" required />
+          </label>
+
+          <label class="equipe-field">
+            <span>Função *</span>
+            <select id="func-funcao" required>
+              <option value="Atendente">Atendente</option>
+              <option value="Operador de Caixa">Operador de Caixa</option>
+              <option value="Operador de Projeção">Operador de Projeção</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Gerente de Unidade">Gerente de Unidade</option>
+            </select>
+          </label>
+
+          <label class="equipe-field">
+            <span>Unidade (Filial)</span>
+            <input type="text" id="func-cinema-nome" readonly />
+          </label>
+
+          <p id="msg-feedback" class="equipe-feedback" hidden></p>
+
+          <button type="submit" id="btn-cadastrar-func" class="btn-cadastrar-func">
+            + Cadastrar Funcionário
+          </button>
+        </form>
+      </section>
+
+      <!-- COLUNA DIREITA: TABELA DE FUNCIONÁRIOS DA FILIAL -->
+      <section class="equipe-card">
+        <div class="equipe-lista-topo">
+          <h2>Colaboradores da Unidade</h2>
+          <span id="contador-funcionarios" class="equipe-contador">0 colaboradores</span>
+        </div>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-equipe">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>E-mail</th>
+                <th>Função</th>
+                <th class="col-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-funcionarios">
+              <tr>
+                <td colspan="5" class="tabela-vazia">Carregando equipe...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../../assets/js/pages/funcionarios.js"></script>
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'dashboard', basePath: '../..' });
+  </script>
+</body>
+</html>
