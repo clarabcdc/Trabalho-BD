@@ -70,3 +70,14 @@ def delete_cliente():
     if not ClienteDatabase().delete_cliente(cpf):
         return jsonify("erro: Cliente não encontrado"), 404
     return jsonify("Cliente removido"), 200
+
+@cliente_blueprint.route("/cliente/historico", methods=["GET"])
+def get_historico_cliente():
+    # Lê filtros opcionais da URL; se vazios, significam sem filtro
+    cpf = request.args.get("cpf", "")
+    nome = request.args.get("nome", "")
+    email = request.args.get("email", "")
+    tuplas = ClienteDatabase().historico_cliente(cpf, nome, email)
+
+    # default=str evita erro ao serializar datas, horários ou Decimal em JSON
+    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
