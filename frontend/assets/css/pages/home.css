@@ -14,7 +14,6 @@
 .hero-carousel__bg {
   position: absolute;
   inset: 0;
-  background-image: url('../img/fundo_carrossel.png');
   background-size: cover;
   background-position: center;
   filter: blur(3px) brightness(0.35);
