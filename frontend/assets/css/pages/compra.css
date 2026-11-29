@@ -279,7 +279,7 @@ body {
 
 .forma-card.selecionada {
   border-color: #d9232e;
-  background-color: rgba(217, 35, 46, 0.1);
+  background-color: #1b1d26;
 }
 
 .forma-card__titulo {

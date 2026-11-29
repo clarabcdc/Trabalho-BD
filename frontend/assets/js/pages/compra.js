@@ -392,22 +392,12 @@ function atualizarStatusLoginPagamento() {
 
   const usuario = obterUsuarioLogado();
 
-  if (usuario) {
-    const nomeExibicao = usuario.nome || usuario.email || 'Cliente';
+  if (!usuario) {
     box.innerHTML = `
-      <div style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <strong style="color: #4ade80; display: block; font-size: 0.92rem;">✓ Conta conectada</strong>
-          <span style="color: #d1d5db; font-size: 0.85rem;">O pedido será emitido para <strong>${nomeExibicao}</strong></span>
-        </div>
-      </div>
-    `;
-  } else {
-    box.innerHTML = `
-      <div style="background: rgba(217, 35, 46, 0.12); border: 1px solid #d9232e; border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <div style="background: #1b1d26; border: 1px solid #2a2d3a; border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <div>
           <strong style="color: #f87171; display: block; font-size: 0.95rem;">Login necessário para finalizar o pagamento</strong>
-          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para concluir sua compra.</span>
+          <span style="color: #d1d5db; font-size: 0.84rem;">Você pode adicionar ao carrinho sem conta, mas precisa entrar para concluir a compra.</span>
         </div>
         <button type="button" id="btn-ir-login" style="background: #d9232e; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 700; cursor: pointer;">
           Entrar na Conta
@@ -416,7 +406,7 @@ function atualizarStatusLoginPagamento() {
     `;
 
     document.getElementById('btn-ir-login')?.addEventListener('click', salvarEstadoEIrParaLogin);
-  }
+  } 
 }
 
 function salvarEstadoEIrParaLogin() {
