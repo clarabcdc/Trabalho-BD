@@ -207,3 +207,57 @@
     border-top: 1px solid var(--border-subtle);
   }
 }
+
+
+
+.barra-inferior-produtos {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: #14161c;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.5);
+}
+
+.barra-inferior-produtos[hidden] {
+  display: none;
+}
+
+.barra-inferior-produtos__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.barra-inferior-produtos__resumo span {
+  font-size: 0.85rem;
+  color: #9ca3af;
+}
+
+.barra-inferior-produtos__resumo strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.btn-continuar-bomboniere {
+  background: #d9232e;
+  color: #ffffff;
+  border: none;
+  padding: 0.85rem 1.6rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.btn-continuar-bomboniere:hover {
+  background: #b91c26;
+}

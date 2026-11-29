@@ -29,7 +29,18 @@ const veioDoCarrinho = Boolean(
   checkoutCarrinho.itens.length > 0
 );
 
-if (!veioDoCarrinho && (!selecaoSalva || !selecaoSalva.assentos || selecaoSalva.assentos.length === 0)) {
+if (
+  !veioDoCarrinho &&
+  !selecaoSalva?.apenasBomboniere &&
+  (!selecaoSalva || !selecaoSalva.assentos || selecaoSalva.assentos.length === 0)
+) {
+  window.location.href = './filmes.html';
+}
+
+const temAssentos = Array.isArray(selecaoSalva?.assentos) && selecaoSalva.assentos.length > 0;
+const temBomboniere = Array.isArray(selecaoSalva?.quantidadesBomboniere) && selecaoSalva.quantidadesBomboniere.length > 0;
+
+if (!veioDoCarrinho && !selecaoSalva?.apenasBomboniere && !temAssentos && !temBomboniere) {
   window.location.href = './filmes.html';
 }
 
@@ -122,6 +133,14 @@ function inicializarEstadoUnificado() {
       const qtdAtual = quantidadesBomboniere.get(idProd) || 0;
       quantidadesBomboniere.set(idProd, qtdAtual + Number(prod.quantidade || 1));
     });
+  } else if (selecaoSalva?.apenasBomboniere) {
+    pedidosCheckout = [];
+
+    if (Array.isArray(selecaoSalva.quantidadesBomboniere)) {
+      selecaoSalva.quantidadesBomboniere.forEach(([idProd, qtd]) => {
+        quantidadesBomboniere.set(Number(idProd), Number(qtd));
+      });
+    }
   } else {
     const ingressosIniciais = selecaoSalva.ingressosEscolhidos
       ? selecaoSalva.ingressosEscolhidos.map((ing) => {
