@@ -35,6 +35,72 @@
     <section id="resultado" class="produtos__lista"></section>
   </main>
 
+  <!-- Barra de valor bomboniere -->
+  <footer id="barra-bomboniere" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 900; align-items: center; justify-content: space-between; padding: 1rem 2rem; background: #14161c; border-top: 1px solid rgba(255,255,255,0.12); box-shadow: 0 -8px 25px rgba(0,0,0,0.5);">
+  <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+    <span id="bomboniere-qtd-total" style="font-size: 0.85rem; color: #9ca3af;">0 itens</span>
+    <strong id="bomboniere-valor-total" style="font-size: 1.35rem; color: #fff;">R$ 0,00</strong>
+  </div>
+  <button type="button" id="btn-continuar-bomboniere" style="background: #d9232e; color: #fff; border: none; padding: 0.85rem 1.6rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+    Continuar para Pagamento
+  </button>
+</footer>
+
+<!-- Modal 1: Identificar CPF -->
+<div id="modal-cpf-cliente" style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.78); padding: 1rem;">
+  <div style="width: 100%; max-width: 420px; background: #171a21; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 1.5rem; color: #fff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="margin: 0; font-size: 1.2rem;">Identificar Cliente</h3>
+      <button type="button" data-fechar-modal="modal-cpf-cliente" style="background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer;">&times;</button>
+    </div>
+
+    <form id="form-buscar-cpf" style="display: flex; flex-direction: column; gap: 0.9rem;">
+      <label style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem;">
+        <span>CPF do cliente</span>
+        <input type="text" id="input-cpf-cliente" placeholder="000.000.000-00" maxlength="14" required style="padding: 0.7rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff;" />
+      </label>
+      <p id="erro-cpf-cliente" style="display: none; margin: 0; color: #fca5a5; font-size: 0.85rem;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+        <button type="button" data-fechar-modal="modal-cpf-cliente" style="padding: 0.6rem 1rem; border-radius: 8px; border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;">Cancelar</button>
+        <button type="submit" id="btn-verificar-cpf" style="padding: 0.6rem 1rem; border-radius: 8px; border: none; background: #d9232e; color: #fff; font-weight: 700; cursor: pointer;">Verificar CPF</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Cadastro Rápido -->
+<div id="modal-cadastro-cliente" style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.78); padding: 1rem;">
+  <div style="width: 100%; max-width: 420px; background: #171a21; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 1.5rem; color: #fff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <div>
+        <span style="font-size: 0.75rem; color: #fca5a5; text-transform: uppercase; font-weight: 700;">Cliente não encontrado</span>
+        <h3 style="margin: 0; font-size: 1.2rem;">Cadastro Rápido</h3>
+      </div>
+      <button type="button" data-fechar-modal="modal-cadastro-cliente" style="background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer;">&times;</button>
+    </div>
+
+    <form id="form-cadastro-cliente" style="display: flex; flex-direction: column; gap: 0.85rem;">
+      <label style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem;">
+        <span>CPF</span>
+        <input type="text" id="cad-cpf" readonly style="padding: 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: #9ca3af;" />
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem;">
+        <span>Nome completo *</span>
+        <input type="text" id="cad-nome" placeholder="Nome do cliente" required style="padding: 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff;" />
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem;">
+        <span>E-mail *</span>
+        <input type="email" id="cad-email" placeholder="cliente@email.com" required style="padding: 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff;" />
+      </label>
+      <p id="erro-cadastro-cliente" style="display: none; margin: 0; color: #fca5a5; font-size: 0.85rem;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+        <button type="button" id="btn-voltar-cpf" style="padding: 0.6rem 1rem; border-radius: 8px; border: none; background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;">Voltar</button>
+        <button type="submit" id="btn-salvar-cadastro" style="padding: 0.6rem 1rem; border-radius: 8px; border: none; background: #d9232e; color: #fff; font-weight: 700; cursor: pointer;">Cadastrar e Continuar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="../../assets/js/pages/produtos.js"></script>
