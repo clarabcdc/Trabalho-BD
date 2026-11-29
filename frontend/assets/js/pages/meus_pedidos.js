@@ -51,8 +51,34 @@ if (!usuario) {
     });
   }
 
-  function isIngressoAtivo(valorAtivo) {
-    return valorAtivo === true || valorAtivo === 'True' || valorAtivo === 'true' || valorAtivo === 1;
+  function isIngressoAtivo(ingresso) {
+    const valorAtivo = ingresso?.ativo;
+    if (valorAtivo !== undefined && valorAtivo !== null) {
+      return (
+        valorAtivo === true ||
+        valorAtivo === 'True' ||
+        valorAtivo === 'true' ||
+        valorAtivo === 1
+      );
+    }
+
+    const dataLimpa = String(ingresso?.dia || '').trim().slice(0, 10);
+    const matchData = dataLimpa.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!matchData) return false;
+
+    const horaLimpa = String(ingresso?.horario || '00:00:00').trim();
+    const matchHora = horaLimpa.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+
+    const dataSessao = new Date(
+      Number(matchData[1]),
+      Number(matchData[2]) - 1,
+      Number(matchData[3]),
+      matchHora ? Number(matchHora[1]) : 0,
+      matchHora ? Number(matchHora[2]) : 0,
+      matchHora && matchHora[3] ? Number(matchHora[3]) : 0
+    );
+
+    return !Number.isNaN(dataSessao.getTime()) && dataSessao.getTime() >= Date.now();
   }
 
   // =========================================================
@@ -157,8 +183,8 @@ if (!usuario) {
   }
 
   function renderIngressos(ingressos = []) {
-    const ativos = ingressos.filter((i) => isIngressoAtivo(i.ativo));
-    const historico = ingressos.filter((i) => !isIngressoAtivo(i.ativo));
+    const ativos = ingressos.filter((i) => isIngressoAtivo(i));
+    const historico = ingressos.filter((i) => !isIngressoAtivo(i));
 
     const sessoesAtivas = agruparPorSessao(ativos);
     const sessoesHistorico = agruparPorSessao(historico);
