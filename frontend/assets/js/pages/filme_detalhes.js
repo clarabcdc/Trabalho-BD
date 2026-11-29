@@ -22,13 +22,17 @@ let mapaSalas = new Map();
 let filtroCinemaAtivo = cinemaInicialURL;
 let filtroFormatoAtivo = formatoInicialURL;
 
-let dataBaseInicio = new Date();
-dataBaseInicio.setHours(0, 0, 0, 0);
-
-let dataSelecionadaISO = formatarDataISO(dataBaseInicio);
+// Faixa estática permitida: 28/11/2026 até 04/12/2026
+const DATA_INICIO_ISO = '2026-11-28';
+const DATA_FIM_ISO = '2026-12-04';
 
 const DIAS_SEMANA = ['DOM.', 'SEG.', 'TER.', 'QUA.', 'QUI.', 'SEX.', 'SÁB.'];
 const MESES_ABREV = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+function parseISO(isoStr) {
+  const [ano, mes, dia] = String(isoStr).split('-').map(Number);
+  return new Date(ano, mes - 1, dia);
+}
 
 function formatarDataISO(dateObj) {
   const ano = dateObj.getFullYear();
@@ -36,6 +40,21 @@ function formatarDataISO(dateObj) {
   const dia = String(dateObj.getDate()).padStart(2, '0');
   return `${ano}-${mes}-${dia}`;
 }
+
+function gerarDatasPermitidas() {
+  const datas = [];
+  const atual = parseISO(DATA_INICIO_ISO);
+  const limite = parseISO(DATA_FIM_ISO);
+
+  while (atual <= limite) {
+    datas.push(formatarDataISO(atual));
+    atual.setDate(atual.getDate() + 1);
+  }
+  return datas;
+}
+
+const DATAS_PERMITIDAS = gerarDatasPermitidas();
+let dataSelecionadaISO = DATA_INICIO_ISO;
 
 function normalizarDiaSessao(diaRaw) {
   const texto = String(diaRaw || '').trim().split('T')[0].split(' ')[0];
@@ -83,36 +102,57 @@ function renderizarHeroFilme(filme) {
 }
 
 /* =========================================
-   2. FAIXA DE PRÓXIMAS DATAS (COM MÊS ABREVIADO)
+   2. FAIXA ESTÁTICA DE DATAS (28/11 A 04/12)
    ========================================= */
+function atualizarEstadoBotoesNav() {
+  const idxAtual = DATAS_PERMITIDAS.indexOf(dataSelecionadaISO);
+  const noInicio = idxAtual <= 0;
+  const noFim = idxAtual === -1 || idxAtual >= DATAS_PERMITIDAS.length - 1;
+
+  if (btnPrev) {
+    btnPrev.disabled = noInicio;
+    btnPrev.style.opacity = noInicio ? '0.35' : '1';
+    btnPrev.style.pointerEvents = noInicio ? 'none' : 'auto';
+  }
+
+  if (btnNext) {
+    btnNext.disabled = noFim;
+    btnNext.style.opacity = noFim ? '0.35' : '1';
+    btnNext.style.pointerEvents = noFim ? 'none' : 'auto';
+  }
+}
+
 function renderizarFaixaDatas() {
   if (!listaDatasEl) return;
 
-  const cards = [];
-  for (let i = 0; i < 7; i++) {
-    const dataItem = new Date(dataBaseInicio);
-    dataItem.setDate(dataBaseInicio.getDate() + i);
+  if (!DATAS_PERMITIDAS.includes(dataSelecionadaISO)) {
+    dataSelecionadaISO = DATA_INICIO_ISO;
+  }
 
-    const iso = formatarDataISO(dataItem);
+  const cards = DATAS_PERMITIDAS.map((iso) => {
+    const dataItem = parseISO(iso);
     const diaSemana = DIAS_SEMANA[dataItem.getDay()];
     const diaNumero = dataItem.getDate();
     const mesAbrev = MESES_ABREV[dataItem.getMonth()];
     const ativo = iso === dataSelecionadaISO ? 'ativo' : '';
 
-    cards.push(`
+    return `
       <button type="button" class="data-card ${ativo}" data-iso="${iso}" role="tab" aria-selected="${Boolean(ativo)}">
         <span class="data-card__dia-semana">${diaSemana}</span>
         <span class="data-card__numero">${diaNumero}</span>
         <span class="data-card__mes">${mesAbrev}</span>
       </button>
-    `);
-  }
+    `;
+  });
 
   listaDatasEl.innerHTML = cards.join('');
+  atualizarEstadoBotoesNav();
 
   listaDatasEl.querySelectorAll('.data-card').forEach((btn) => {
     btn.addEventListener('click', () => {
-      dataSelecionadaISO = btn.dataset.iso;
+      const iso = btn.dataset.iso;
+      if (!DATAS_PERMITIDAS.includes(iso)) return;
+      dataSelecionadaISO = iso;
       renderizarFaixaDatas();
       renderizarSessoesPorCinemaESala();
     });
@@ -126,8 +166,9 @@ function renderizarSessoesPorCinemaESala() {
   if (!containerSessoes) return;
 
   const sessoesFiltradas = sessoesDoFilme.filter((s) => {
-    const mesmoDia = normalizarDiaSessao(s.dia) === dataSelecionadaISO;
-    if (!mesmoDia) return false;
+    const diaSessao = normalizarDiaSessao(s.dia);
+    const dentroDoRange = diaSessao >= DATA_INICIO_ISO && diaSessao <= DATA_FIM_ISO;
+    if (!dentroDoRange || diaSessao !== dataSelecionadaISO) return false;
 
     const sala = mapaSalas.get(Number(s.id_sala)) || {};
     const idCinemaSessao = Number(s.id_cinema ?? sala.id_cinema);
@@ -313,19 +354,6 @@ async function inicializar() {
       )
       .filter((s) => Number(s.id_filme) === idFilmeAtual);
 
-    if (sessoesDoFilme.length > 0) {
-      const datasOrdenadas = sessoesDoFilme
-        .map((s) => normalizarDiaSessao(s.dia))
-        .filter(Boolean)
-        .sort();
-
-      if (!datasOrdenadas.includes(dataSelecionadaISO) && datasOrdenadas[0]) {
-        dataSelecionadaISO = datasOrdenadas[0];
-        const [ano, mes, dia] = dataSelecionadaISO.split('-').map(Number);
-        dataBaseInicio = new Date(ano, mes - 1, dia);
-      }
-    }
-
     renderizarFaixaDatas();
     renderizarSessoesPorCinemaESala();
   } catch (erro) {
@@ -335,13 +363,21 @@ async function inicializar() {
 }
 
 btnPrev?.addEventListener('click', () => {
-  dataBaseInicio.setDate(dataBaseInicio.getDate() - 1);
-  renderizarFaixaDatas();
+  const idx = DATAS_PERMITIDAS.indexOf(dataSelecionadaISO);
+  if (idx > 0) {
+    dataSelecionadaISO = DATAS_PERMITIDAS[idx - 1];
+    renderizarFaixaDatas();
+    renderizarSessoesPorCinemaESala();
+  }
 });
 
 btnNext?.addEventListener('click', () => {
-  dataBaseInicio.setDate(dataBaseInicio.getDate() + 1);
-  renderizarFaixaDatas();
+  const idx = DATAS_PERMITIDAS.indexOf(dataSelecionadaISO);
+  if (idx !== -1 && idx < DATAS_PERMITIDAS.length - 1) {
+    dataSelecionadaISO = DATAS_PERMITIDAS[idx + 1];
+    renderizarFaixaDatas();
+    renderizarSessoesPorCinemaESala();
+  }
 });
 
 selectCinemaDetalhe?.addEventListener('change', (e) => {
