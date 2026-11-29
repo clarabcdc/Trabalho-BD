@@ -9,6 +9,16 @@ const cinemaNomeAtual = document.getElementById('cinema-nome-atual');
 const botoesFiltro = document.querySelectorAll('.filtros .botao[data-tipo]');
 const gridResultado = document.getElementById('resultado');
 
+// Lê o usuário logado e verifica se é funcionário/gerente com unidade vinculada
+const usuarioRaw = localStorage.getItem('bigscreen_user');
+const usuario = usuarioRaw ? JSON.parse(usuarioRaw) : null;
+const ehFuncionario = Boolean(
+  usuario &&
+    (usuario.tipo === 'funcionario' || usuario.tipo === 'gerente') &&
+    usuario.id_cinema
+);
+const cinemaFixoFuncionario = ehFuncionario ? String(usuario.id_cinema) : '';
+
 let todosFilmes = [];
 let todasSessoes = [];
 
@@ -16,7 +26,7 @@ const filtrosAtivos = {
   busca: '',
   formato_exibicao: new Set(),
   classificacao: new Set(),
-  cinema: '',
+  cinema: cinemaFixoFuncionario,
 };
 
 function formatarClassificacaoClasse(classificacao) {
@@ -91,7 +101,7 @@ function renderizarFilmes(lista) {
 function normalizarClassificacao(valor) {
   const v = String(valor || '').trim().toUpperCase();
   if (v === 'L' || v === 'LIVRE') return 'LIVRE';
-  return v.replace('+', ''); // "14+" e "14" viram ambos "14"
+  return v.replace('+', '');
 }
 
 function filtrarFilmes() {
@@ -103,7 +113,6 @@ function filtrarFilmes() {
       filme.titulo?.toLowerCase().includes(termo) ||
       filme.genero?.toLowerCase().includes(termo);
 
-    // Normaliza classificação ("14+" == "14", "Livre" == "L")
     const classifFilme = normalizarClassificacao(filme.classificacao);
     const passaClassificacao =
       filtrosAtivos.classificacao.size === 0 ||
@@ -111,7 +120,6 @@ function filtrarFilmes() {
         (c) => normalizarClassificacao(c) === classifFilme
       );
 
-    // Sessões do filme (filtradas pelo cinema se algum estiver selecionado)
     const sessoesDoFilme = todasSessoes.filter((s) => {
       const mesmoFilme = Number(s.id_filme) === Number(filme.id_filme);
       const mesmoCinema =
@@ -120,10 +128,8 @@ function filtrarFilmes() {
       return mesmoFilme && mesmoCinema;
     });
 
-    // Só exibe o filme se ele tiver sessão no cinema selecionado
     const passaCinema = !filtrosAtivos.cinema || sessoesDoFilme.length > 0;
 
-    // Filtro de formato (2D, 3D, VIP)
     let passaFormato = filtrosAtivos.formato_exibicao.size === 0;
     if (!passaFormato) {
       if (sessoesDoFilme.length > 0) {
@@ -143,8 +149,34 @@ function filtrarFilmes() {
   renderizarFilmes(filtrados);
 }
 
+function aplicarTravamentoCinemaFuncionario() {
+  if (!ehFuncionario) return;
+
+  filtrosAtivos.cinema = cinemaFixoFuncionario;
+  cinemaBox?.classList.add('selecionado');
+
+  if (selectCinema) {
+    selectCinema.value = cinemaFixoFuncionario;
+    selectCinema.disabled = true;
+    selectCinema.title = 'Unidade vinculada ao seu perfil de atendimento';
+
+    const opcaoUnidade = selectCinema.options[selectCinema.selectedIndex];
+    if (cinemaNomeAtual) {
+      cinemaNomeAtual.textContent =
+        opcaoUnidade && opcaoUnidade.value === cinemaFixoFuncionario
+          ? opcaoUnidade.text
+          : usuario.nome_cinema || 'Unidade vinculada';
+    }
+  } else if (cinemaNomeAtual) {
+    cinemaNomeAtual.textContent = usuario.nome_cinema || 'Unidade vinculada';
+  }
+}
+
 async function preencherSelectCinemas() {
-  if (!selectCinema) return;
+  if (!selectCinema) {
+    aplicarTravamentoCinemaFuncionario();
+    return;
+  }
 
   try {
     const cinemas = await listarCinemas();
@@ -155,8 +187,11 @@ async function preencherSelectCinemas() {
       option.textContent = cinema.nome;
       selectCinema.appendChild(option);
     });
+
+    aplicarTravamentoCinemaFuncionario();
   } catch (erro) {
     console.error('Erro ao carregar lista de cinemas:', erro);
+    aplicarTravamentoCinemaFuncionario();
   }
 }
 
@@ -169,14 +204,10 @@ async function inicializar() {
       preencherSelectCinemas(),
     ]);
 
-    console.log('Retorno /sessao:', resSessoes);
-    console.log('Retorno /sala:', resSalas);
-
     todosFilmes = filmes;
     const rawSessoes = Array.isArray(resSessoes) ? resSessoes : resSessoes.sessoes || [];
     const rawSalas = Array.isArray(resSalas) ? resSalas : resSalas.salas || [];
 
-    // Normaliza salas (aceita objeto ou tupla [id_sala, capacidade, formato_exibicao, id_cinema])
     const mapaSalas = new Map(
       rawSalas.map((sala) => {
         if (Array.isArray(sala)) {
@@ -189,7 +220,6 @@ async function inicializar() {
       })
     );
 
-    // Normaliza sessões (aceita objeto ou tupla [dia, horario, id_sala, id_filme])
     todasSessoes = rawSessoes.map((sessao) => {
       const objSessao = Array.isArray(sessao)
         ? { dia: sessao[0], horario: sessao[1], id_sala: sessao[2], id_filme: sessao[3] }
@@ -204,7 +234,8 @@ async function inicializar() {
       };
     });
 
-    renderizarFilmes(todosFilmes);
+    // Usa filtrarFilmes() para já aplicar o filtro da unidade do funcionário na carga inicial
+    filtrarFilmes();
   } catch (erro) {
     console.error('Erro ao inicializar catálogo:', erro);
     if (gridResultado) {
@@ -239,6 +270,11 @@ botoesFiltro.forEach((btn) => {
 });
 
 selectCinema?.addEventListener('change', (e) => {
+  if (ehFuncionario) {
+    e.target.value = cinemaFixoFuncionario;
+    return;
+  }
+
   filtrosAtivos.cinema = e.target.value;
   const opcaoSelecionada = e.target.options[e.target.selectedIndex];
 

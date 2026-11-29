@@ -160,6 +160,11 @@ function inicializarEstadoUnificado() {
    HELPERS DE USUÁRIO, FORMATAÇÃO E API
    ========================================= */
 function obterUsuarioLogado() {
+  const clienteAtendimento = JSON.parse(sessionStorage.getItem('bigscreen_cliente_atendimento') || 'null');
+  if (clienteAtendimento && typeof clienteAtendimento === 'object') {
+    return clienteAtendimento;
+  }
+
   const chavesPossiveis = ['bigscreen_user', 'usuarioLogado', 'usuario', 'user', 'cliente'];
   for (const chave of chavesPossiveis) {
     const raw = localStorage.getItem(chave) || sessionStorage.getItem(chave);
@@ -176,26 +181,36 @@ function obterUsuarioLogado() {
 }
 
 async function resolverCpfClienteLogado(usuarioRaw) {
-  let cpf =
+  const cpfInformado = String(
     usuarioRaw.cpf ||
     usuarioRaw.cpf_cliente ||
     usuarioRaw.pessoa?.cpf ||
     usuarioRaw.cliente?.cpf ||
-    '';
+    ''
+  ).trim();
 
-  if (cpf) return String(cpf).trim();
+  const apenasNumeros = (v) => String(v || '').replace(/\D/g, '');
+  const cpfLimpo = apenasNumeros(cpfInformado);
 
   const [resPessoas, resClientes] = await Promise.all([
     apiGet('/pessoa').catch(() => []),
     apiGet('/cliente').catch(() => [])
   ]);
 
-  const pessoas = normalizarLista(resPessoas, 'pessoas').map((p) =>
-    Array.isArray(p) ? { cpf: p[0], nome: p[1], email: p[2] } : p
-  );
-
   const clientes = normalizarLista(resClientes, 'clientes').map((c) =>
     Array.isArray(c) ? { cpf: c[0], nome: c[1], email: c[2] } : c
+  );
+
+  // 1. Procura pelo CPF (ignorando pontos e traço) para retornar o formato exato do banco
+  if (cpfLimpo) {
+    const matchPorCpf = clientes.find((c) => apenasNumeros(c.cpf) === cpfLimpo);
+    if (matchPorCpf?.cpf) return String(matchPorCpf.cpf).trim();
+    return cpfInformado;
+  }
+
+  // 2. Fallback por e-mail ou nome
+  const pessoas = normalizarLista(resPessoas, 'pessoas').map((p) =>
+    Array.isArray(p) ? { cpf: p[0], nome: p[1], email: p[2] } : p
   );
 
   const emailAlvo = (usuarioRaw.email || '').toLowerCase().trim();
@@ -844,6 +859,9 @@ async function finalizarPedidosNoBanco(usuarioRaw) {
     } else {
       sessionStorage.removeItem('bigscreen_selecao');
     }
+
+    // Limpa o cliente temporário do atendimento no balcão após finalizar a venda
+    sessionStorage.removeItem('bigscreen_cliente_atendimento');
 
     exibirFeedbackAnimado({
       tipo: 'sucesso',

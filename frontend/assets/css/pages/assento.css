@@ -427,3 +427,149 @@ body {
   color: #6b7280;
   cursor: not-allowed;
 }
+
+/* MODAL PARA COMPRA FUNCIONÁRIOS */
+
+.balcao-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.balcao-modal[hidden] {
+  display: none;
+}
+
+.balcao-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.balcao-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: #171a21;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+}
+
+.balcao-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.balcao-modal__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.balcao-modal__fechar {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+
+.balcao-modal__fechar:hover {
+  background: #d9232e;
+}
+
+.balcao-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.balcao-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.balcao-field input {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.balcao-field input:focus {
+  outline: none;
+  border-color: #d9232e;
+}
+
+.balcao-field input[readonly] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.balcao-field-duplo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.balcao-erro {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #fca5a5;
+  background: rgba(217, 35, 46, 0.18);
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+}
+
+.balcao-modal__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
+
+.btn-primario,
+.btn-secundario {
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primario {
+  background: #d9232e;
+  color: #ffffff;
+}
+
+.btn-primario:hover {
+  background: #b91c26;
+}
+
+.btn-secundario {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e5e7eb;
+}

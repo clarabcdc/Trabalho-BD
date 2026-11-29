@@ -57,6 +57,22 @@
             <div id="lista-filmes-cartaz" class="cartaz-grid"></div>
         </section>
 
+        <!-- Modal vendas por filme -->
+        <div id="modal-filme-vendas" class="filme-modal" hidden>
+        <div class="filme-modal__backdrop" data-fechar-modal></div>
+        <div class="filme-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-filme-titulo">
+            <div class="filme-modal__header">
+                <div>
+                    <span id="modal-filme-periodo" class="filme-modal__periodo"></span>
+                    <h3 id="modal-filme-titulo" class="filme-modal__titulo"></h3>
+                </div>
+                <button type="button" class="filme-modal__fechar" data-fechar-modal aria-label="Fechar modal">&times;</button>
+            </div>
+
+            <div id="modal-filme-conteudo" class="filme-modal__body"></div>
+        </div>
+    </div>
+
         <!-- Módulos visíveis APENAS para Gerente de Unidade -->
         <section id="modulos-gerencia" class="dashboard__conteudo" hidden></section>
     </main>

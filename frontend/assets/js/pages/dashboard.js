@@ -94,19 +94,11 @@ function renderizarVendasPeriodo(containerEl, dadosVendas, dataInicio, dataFim) 
           .map((item) => {
             const qtd = Number(item.quantidade || 0);
             const valor = Number(item.valor_total || 0);
-            const percentual =
-              totalIngressos > 0 ? Math.round((qtd / totalIngressos) * 100) : 0;
 
             return `
               <div class="vendas-categoria-card">
-                <div class="vendas-categoria-card__topo">
-                  <span class="vendas-categoria-card__nome">${escaparHtml(item.categoria)}</span>
-                  <span class="vendas-categoria-card__pct">${percentual}%</span>
-                </div>
+                <span class="vendas-categoria-card__nome">${escaparHtml(item.categoria)} (${qtd})</span>
                 <strong class="vendas-categoria-card__valor">${formatarMoeda(valor)}</strong>
-                <span class="vendas-categoria-card__qtd">
-                  ${qtd} ${qtd === 1 ? 'ingresso vendido' : 'ingressos vendidos'}
-                </span>
               </div>
             `;
           })
@@ -129,6 +121,98 @@ function renderizarVendasPeriodo(containerEl, dadosVendas, dataInicio, dataFim) 
       </div>
     </div>
   `;
+}
+
+async function abrirModalVendasFilme(user, filme, dataInicio, dataFim) {
+  const modal = document.getElementById('modal-filme-vendas');
+  const tituloEl = document.getElementById('modal-filme-titulo');
+  const periodoEl = document.getElementById('modal-filme-periodo');
+  const conteudoEl = document.getElementById('modal-filme-conteudo');
+
+  if (!modal || !tituloEl || !periodoEl || !conteudoEl) return;
+
+  if (!modal.dataset.eventosConfigurados) {
+    modal.addEventListener('click', (e) => {
+      if (e.target.closest('[data-fechar-modal]')) {
+        modal.hidden = true;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        modal.hidden = true;
+      }
+    });
+
+    modal.dataset.eventosConfigurados = 'true';
+  }
+
+  tituloEl.textContent = filme.titulo || 'Detalhes do Filme';
+  periodoEl.textContent = `Período: ${formatarDataBR(dataInicio)} a ${formatarDataBR(dataFim)}`;
+  conteudoEl.innerHTML = '<p class="vendas-vazio">Buscando ingressos vendidos...</p>';
+  modal.hidden = false;
+
+  try {
+    const params = new URLSearchParams({
+      id_cinema: user.id_cinema,
+      id_filme: filme.id_filme,
+      data_inicio: dataInicio,
+      data_fim: dataFim,
+    });
+
+    const dados = await apiGet(`/dashboard/vendas-filme?${params.toString()}`);
+    const totalIngressos = Number(dados?.total_ingressos || 0);
+    const faturamentoTotal = Number(dados?.faturamento_total || 0);
+    const categorias = Array.isArray(dados?.por_categoria) ? dados.por_categoria : [];
+
+    if (categorias.length === 0) {
+      conteudoEl.innerHTML = `
+        <p class="vendas-vazio">
+          Nenhum ingresso vendido para este filme entre ${formatarDataBR(dataInicio)} e ${formatarDataBR(dataFim)}.
+        </p>
+      `;
+      return;
+    }
+
+    const listaHTML = categorias
+      .map((item) => {
+        const qtd = Number(item.quantidade || 0);
+        const valor = Number(item.valor_total || 0);
+        return `
+          <div class="modal-tipo-item">
+            <div>
+              <strong class="modal-tipo-item__nome">${escaparHtml(item.categoria)}</strong>
+              <span class="modal-tipo-item__valor">${formatarMoeda(valor)}</span>
+            </div>
+            <span class="modal-tipo-item__qtd">
+              ${qtd} ${qtd === 1 ? 'ingresso' : 'ingressos'}
+            </span>
+          </div>
+        `;
+      })
+      .join('');
+
+    conteudoEl.innerHTML = `
+      <div class="modal-resumo-topo">
+        <div>
+          <span class="modal-resumo-topo__label">Total de ingressos</span>
+          <strong class="modal-resumo-topo__numero">${totalIngressos}</strong>
+        </div>
+        <div>
+          <span class="modal-resumo-topo__label">Arrecadação no período</span>
+          <strong class="modal-resumo-topo__receita">${formatarMoeda(faturamentoTotal)}</strong>
+        </div>
+      </div>
+
+      <span class="vendas-categorias-titulo">Quantidade por tipo de ingresso</span>
+      <div class="modal-tipos-lista">
+        ${listaHTML}
+      </div>
+    `;
+  } catch (erro) {
+    console.error('Erro ao buscar vendas do filme:', erro);
+    conteudoEl.innerHTML = '<p class="vendas-vazio">Não foi possível carregar os ingressos deste filme.</p>';
+  }
 }
 
 function iniciarFiltroFilmesCartaz(user) {
@@ -196,7 +280,7 @@ function iniciarFiltroFilmesCartaz(user) {
         return;
       }
 
-      statusEl.textContent = `${filmes.length} ${filmes.length === 1 ? 'filme encontrado' : 'filmes encontrados'} entre ${formatarDataBR(dataInicio)} e ${formatarDataBR(dataFim)}.`;
+      statusEl.textContent = `${filmes.length} ${filmes.length === 1 ? 'filme encontrado' : 'filmes encontrados'}.`;
 
       gridEl.innerHTML = filmes
         .map((f) => {
@@ -204,7 +288,7 @@ function iniciarFiltroFilmesCartaz(user) {
           const diasFormatados = formatarListaDiasPT(f.dias_sessoes);
 
           return `
-            <article class="cartaz-card">
+            <article class="cartaz-card cartaz-card--clicavel" data-id-filme="${f.id_filme}" role="button" tabindex="0">
               <img
                 src="${escaparHtml(resolverPoster(f.poster))}"
                 alt="Pôster de ${escaparHtml(f.titulo)}"
@@ -231,7 +315,26 @@ function iniciarFiltroFilmesCartaz(user) {
             </article>
           `;
         })
+
         .join('');
+
+        gridEl.querySelectorAll('.cartaz-card--clicavel').forEach((cardEl) => {
+        const abrir = () => {
+          const idFilme = Number(cardEl.dataset.idFilme);
+          const filmeSelecionado = filmes.find((item) => Number(item.id_filme) === idFilme);
+          if (filmeSelecionado) {
+            abrirModalVendasFilme(user, filmeSelecionado, dataInicio, dataFim);
+          }
+        };
+
+        cardEl.addEventListener('click', abrir);
+        cardEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrir();
+          }
+        });
+      });
     } else {
       console.error('Erro ao buscar filmes em cartaz:', resFilmes.reason);
       statusEl.textContent = 'Não foi possível carregar os filmes em cartaz da filial.';

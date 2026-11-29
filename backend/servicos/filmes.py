@@ -96,6 +96,30 @@ class FilmesDatabase():
         """
         return self.db.execute_select_all(query, (id_cinema, data_inicio, data_fim))
 
+
+    def get_vendas_ingressos_filme(self, id_cinema, id_filme, data_inicio, data_fim):
+        query = """
+            SELECT COALESCE(i.categoria, 'Não informada') AS categoria, COUNT(i.id_ingresso) AS quantidade, COALESCE(SUM(i.preco), 0) AS valor_total
+            FROM ingresso i
+            INNER JOIN sessao se
+                ON se.id_sala = i.id_sala
+               AND se.dia = i.dia
+               AND se.horario = i.horario
+            INNER JOIN sala sa
+                ON sa.id_sala = se.id_sala
+            LEFT JOIN pedido p
+                ON p.id_compra = i.id_compra
+            LEFT JOIN pagamento pag
+                ON pag.nf = p.nf_pagamento
+            WHERE sa.id_cinema = %s
+              AND se.id_filme = %s
+              AND COALESCE(pag.data, i.dia) BETWEEN %s AND %s
+            GROUP BY COALESCE(i.categoria, 'Não informada')
+            ORDER BY quantidade DESC, valor_total DESC;
+        """
+        return self.db.execute_select_all(
+            query, (id_cinema, id_filme, data_inicio, data_fim)
+        )
     
 
     def post_filmes(self, titulo, genero, classificacao, ano, duracao, sinopse, poster, audio, legenda):

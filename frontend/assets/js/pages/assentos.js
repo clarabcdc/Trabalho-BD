@@ -1,6 +1,6 @@
 import { listarFilmes } from '../services/filmesService.js';
 import { listarCinemas } from '../services/cinemaService.js';
-import { apiGet } from '../services/api.js';
+import { apiGet, apiPost } from '../services/api.js';
 
 const params = new URLSearchParams(window.location.search);
 const sessao = {
@@ -10,6 +10,13 @@ const sessao = {
   dia: normalizarDataISO(params.get('dia') || ''),
   horario: normalizarHorario(params.get('horario') || '')
 };
+
+const usuarioRaw = localStorage.getItem('bigscreen_user');
+const usuarioLogado = usuarioRaw ? JSON.parse(usuarioRaw) : null;
+const ehFuncionario = Boolean(
+  usuarioLogado &&
+    (usuarioLogado.tipo === 'funcionario' || usuarioLogado.tipo === 'gerente')
+);
 
 const assentosSelecionados = new Set();
 
@@ -58,7 +65,203 @@ function normalizarHorario(valor) {
   return str.slice(0, 5);
 }
 
+function formatarCPF(valor) {
+  const nums = String(valor || '').replace(/\D/g, '').slice(0, 11);
+  return nums
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+
+function limparCPF(valor) {
+  return String(valor || '').replace(/\D/g, '');
+}
+
+function abrirModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = false;
+}
+
+function fecharModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = true;
+}
+
+function prosseguirParaCompra() {
+  sessionStorage.setItem(
+    'bigscreen_selecao',
+    JSON.stringify({
+      sessao,
+      assentos: Array.from(assentosSelecionados)
+    })
+  );
+  window.location.href = './compra.html';
+}
+
+function iniciarFluxoAvancoCompra() {
+  if (!ehFuncionario) {
+    prosseguirParaCompra();
+    return;
+  }
+
+  const inputCpf = document.getElementById('input-cpf-cliente');
+  const erroCpf = document.getElementById('erro-cpf-cliente');
+
+  if (inputCpf) inputCpf.value = '';
+  if (erroCpf) erroCpf.hidden = true;
+
+  abrirModal('modal-cpf-cliente');
+  setTimeout(() => inputCpf?.focus(), 50);
+
+  window.__onClienteBalcaoConfirmado = (cliente) => {
+    sessionStorage.setItem(
+      'bigscreen_cliente_atendimento',
+      JSON.stringify({
+        cpf: limparCPF(cliente.cpf),
+        nome: cliente.nome,
+        email: cliente.email || '',
+        atendido_por: usuarioLogado.cpf || usuarioLogado.id_funcionario || usuarioLogado.nome
+      })
+    );
+    fecharModal('modal-cpf-cliente');
+    fecharModal('modal-cadastro-cliente');
+    prosseguirParaCompra();
+  };
+}
+
+function configurarModaisClienteBalcao() {
+  const inputCpf = document.getElementById('input-cpf-cliente');
+  const formCpf = document.getElementById('form-buscar-cpf');
+  const erroCpf = document.getElementById('erro-cpf-cliente');
+  const btnVerificar = document.getElementById('btn-verificar-cpf');
+
+  const formCadastro = document.getElementById('form-cadastro-cliente');
+  const cadCpf = document.getElementById('cad-cpf');
+  const cadNome = document.getElementById('cad-nome');
+  const cadEmail = document.getElementById('cad-email');
+  const erroCadastro = document.getElementById('erro-cadastro-cliente');
+  const btnSalvarCadastro = document.getElementById('btn-salvar-cadastro');
+  const btnVoltarCpf = document.getElementById('btn-voltar-cpf');
+
+  if (!formCpf || !formCadastro) return;
+
+  inputCpf?.addEventListener('input', (e) => {
+    e.target.value = formatarCPF(e.target.value);
+  });
+
+  document.querySelectorAll('[data-fechar-modal]').forEach((el) => {
+    el.addEventListener('click', () => {
+      fecharModal(el.dataset.fecharModal);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      fecharModal('modal-cpf-cliente');
+      fecharModal('modal-cadastro-cliente');
+    }
+  });
+
+  btnVoltarCpf?.addEventListener('click', () => {
+    fecharModal('modal-cadastro-cliente');
+    abrirModal('modal-cpf-cliente');
+  });
+
+  // 1. Consulta GET /cliente where cpf=...
+  formCpf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    erroCpf.hidden = true;
+
+    const cpfNumeros = limparCPF(inputCpf.value);
+    if (cpfNumeros.length !== 11) {
+      erroCpf.textContent = 'Digite um CPF válido com 11 dígitos.';
+      erroCpf.hidden = false;
+      return;
+    }
+
+    btnVerificar.disabled = true;
+    btnVerificar.textContent = 'Verificando...';
+
+    try {
+      const resposta = await apiGet('/cliente');
+      const lista = Array.isArray(resposta) ? resposta : resposta?.clientes || [];
+
+      const encontrado = lista.find((item) => {
+        const cpfItem = Array.isArray(item) ? item[0] : item?.cpf;
+        return limparCPF(cpfItem) === cpfNumeros;
+      });
+
+      if (encontrado) {
+        const clienteNormalizado = Array.isArray(encontrado)
+          ? { cpf: encontrado[0], nome: encontrado[1], email: encontrado[2] }
+          : encontrado;
+
+        window.__onClienteBalcaoConfirmado?.(clienteNormalizado);
+      } else {
+        // Verifica se os CPFs do banco estão salvos com máscara (ex: 000.000.000-00)
+        const exemploCpf = lista[0] ? (Array.isArray(lista[0]) ? lista[0][0] : lista[0]?.cpf) : '';
+        window.__bancoUsaCpfFormatado = String(exemploCpf || '').includes('.');
+
+        fecharModal('modal-cpf-cliente');
+        cadCpf.value = formatarCPF(cpfNumeros);
+        cadNome.value = '';
+        cadEmail.value = '';
+        erroCadastro.hidden = true;
+        abrirModal('modal-cadastro-cliente');
+        setTimeout(() => cadNome.focus(), 50);
+      }
+    } catch (erro) {
+      console.error('Erro ao consultar CPF:', erro);
+      erroCpf.textContent = 'Erro ao consultar CPF. Tente novamente.';
+      erroCpf.hidden = false;
+    } finally {
+      btnVerificar.disabled = false;
+      btnVerificar.textContent = 'Verificar CPF';
+    }
+  });
+
+  // 2. Cadastra via POST /cliente e prossegue
+  formCadastro.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    erroCadastro.hidden = true;
+
+    const cpfLimpo = limparCPF(cadCpf.value);
+    const nome = cadNome.value.trim();
+    const email = cadEmail.value.trim();
+
+    btnSalvarCadastro.disabled = true;
+    btnSalvarCadastro.textContent = 'Cadastrando...';
+
+    const cpfParaEnvio = window.__bancoUsaCpfFormatado
+      ? formatarCPF(cadCpf.value)
+      : limparCPF(cadCpf.value);
+
+    try {
+      await apiPost('/cliente', {
+        cpf: cpfParaEnvio,
+        nome,
+        email
+      });
+
+      window.__onClienteBalcaoConfirmado?.({
+        cpf: cpfParaEnvio,
+        nome,
+        email
+      });
+    } catch (erro) {
+      console.error('Erro ao cadastrar cliente:', erro);
+      erroCadastro.textContent = erro.message || 'Erro ao realizar o cadastro.';
+      erroCadastro.hidden = false;
+    } finally {
+      btnSalvarCadastro.disabled = false;
+      btnSalvarCadastro.textContent = 'Cadastrar e Continuar';
+    }
+  });
+}
+
 async function inicializar() {
+  configurarModaisClienteBalcao();
+
   if (!sessao.id_sala || !sessao.dia || !sessao.horario) {
     document.getElementById('mapa-grid').innerHTML =
       '<p class="text-muted">Sessão inválida ou não informada na URL. Volte e escolha um horário.</p>';
@@ -286,11 +489,7 @@ document.getElementById('btn-limpar').addEventListener('click', () => {
 document.getElementById('btn-voltar').addEventListener('click', () => history.back());
 
 document.getElementById('btn-avancar').addEventListener('click', () => {
-  sessionStorage.setItem('bigscreen_selecao', JSON.stringify({
-    sessao,
-    assentos: Array.from(assentosSelecionados)
-  }));
-  window.location.href = './compra.html';
+  iniciarFluxoAvancoCompra();
 });
 
 inicializar();

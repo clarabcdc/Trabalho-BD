@@ -98,6 +98,77 @@
     </aside>
   </main>
 
+  <!-- Modal 1: Solicitar CPF do Cliente -->
+  <div id="modal-cpf-cliente" class="balcao-modal" hidden>
+    <div class="balcao-modal__backdrop" data-fechar-modal="modal-cpf-cliente"></div>
+    <div class="balcao-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cpf">
+      <div class="balcao-modal__header">
+        <div>
+          <h3 id="titulo-modal-cpf" class="balcao-modal__titulo">Identificar Cliente</h3>
+        </div>
+        <button type="button" class="balcao-modal__fechar" data-fechar-modal="modal-cpf-cliente">&times;</button>
+      </div>
+
+      <form id="form-buscar-cpf" class="balcao-modal__body">
+        <label class="balcao-field">
+          <span>CPF do cliente</span>
+          <input
+            type="text"
+            id="input-cpf-cliente"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            required
+          />
+        </label>
+
+        <p id="erro-cpf-cliente" class="balcao-erro" hidden></p>
+
+        <div class="balcao-modal__acoes">
+          <button type="button" class="btn-secundario" data-fechar-modal="modal-cpf-cliente">Cancelar</button>
+          <button type="submit" id="btn-verificar-cpf" class="btn-primario">Verificar CPF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Cadastro Rápido caso o Cliente não exista -->
+  <div id="modal-cadastro-cliente" class="balcao-modal" hidden>
+    <div class="balcao-modal__backdrop" data-fechar-modal="modal-cadastro-cliente"></div>
+    <div class="balcao-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cadastro">
+      <div class="balcao-modal__header">
+        <div>
+          <span class="balcao-modal__tag">Cliente não encontrado</span>
+          <h3 id="titulo-modal-cadastro" class="balcao-modal__titulo">Cadastro Rápido</h3>
+        </div>
+        <button type="button" class="balcao-modal__fechar" data-fechar-modal="modal-cadastro-cliente">&times;</button>
+      </div>
+
+      <form id="form-cadastro-cliente" class="balcao-modal__body">
+        <label class="balcao-field">
+          <span>CPF</span>
+          <input type="text" id="cad-cpf" readonly />
+        </label>
+
+        <label class="balcao-field">
+          <span>Nome completo *</span>
+          <input type="text" id="cad-nome" placeholder="Nome do cliente" required />
+        </label>
+
+        <label class="balcao-field">
+          <span>E-mail *</span>
+          <input type="email" id="cad-email" placeholder="cliente@email.com" required />
+        </label>
+
+        <p id="erro-cadastro-cliente" class="balcao-erro" hidden></p>
+
+        <div class="balcao-modal__acoes">
+          <button type="button" class="btn-secundario" id="btn-voltar-cpf">Voltar</button>
+          <button type="submit" id="btn-salvar-cadastro" class="btn-primario">Cadastrar e Continuar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- BARRA FIXA INFERIOR -->
   <footer class="barra-inferior">
     <button type="button" class="btn-voltar" id="btn-voltar">Voltar</button>
