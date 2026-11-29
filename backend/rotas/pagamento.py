@@ -41,7 +41,7 @@ def post_finalizar_pagamento():
     ingressos = dados.get('ingressos') or []
     produtos = dados.get('produtos') or []
 
-    if not cpf_cliente or not nf or not ingressos:
+    if not cpf_cliente or not nf or (not ingressos and not produtos):
         return jsonify({"erro": "Dados obrigatórios ausentes (cpf_cliente, pagamento.nf ou ingressos)."}), 400
     
     PagamentoDatabase().post_finalizar_pagamento(cpf_cliente, valor_total, nf, data_pag, hora_pag, forma_pag, ingressos, produtos)

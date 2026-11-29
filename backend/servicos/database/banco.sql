@@ -117,7 +117,9 @@ CREATE TABLE pedido (
 CREATE TABLE produto_bomboniere (
     id_prod SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
-    valor NUMERIC(10, 2) NOT NULL
+    valor NUMERIC(10, 2) NOT NULL,
+    descricao TEXT NOT NULL DEFAULT 'Sem descrição',
+    tamanho VARCHAR(50) NOT NULL DEFAULT 'Tamanho único'
 );
 
 -- Relacionamento N:N (Inclui) entre Pedido e Produto Bomboniere
