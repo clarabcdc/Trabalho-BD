@@ -21,7 +21,7 @@ def post_cliente():
         dados.get("cpf"), dados.get("nome"), dados.get("email")
     )
     if not ok:
-        return jsonify("erro: não foi possível cadastrar (CPF/e-mail já existe ou é funcionário)"), 400
+        return jsonify("Erro ao realizar o cadastro"), 400
     return jsonify("Cliente cadastrado"), 201
 
 
@@ -47,45 +47,5 @@ def get_historico_cliente():
 
 
 
-
-
-
-
-#assinatura
-@cliente_blueprint.route("/cliente/assinar", methods=["PUT"])
-def assinar_clube():
-    dados = request.get_json()
-    ok = ClienteDatabase().assinar_clube(dados.get("cpf"), dados.get("cod_clube"), dados.get("tipo"), dados.get("forma", "PIX"))
-
-    if not ok:
-        return jsonify("erro: não foi possível assinar o clube"), 400
-    return jsonify("Assinatura realizada"), 200
-
-@cliente_blueprint.route("/cliente/cancelar", methods=["PUT"])
-def cancelar_assinatura():
-    dados = request.get_json()
-    if not ClienteDatabase().cancelar_assinatura(dados.get("cpf")):
-        return jsonify("erro: Cliente não encontrado"), 404
-    return jsonify("Assinatura cancelada"), 200
-
-
-@cliente_blueprint.route("/cliente/assinatura", methods=["GET"])
-def get_assinatura_atual():
-    cpf = request.args.get("cpf", "")
-    nome = request.args.get("nome", "")
-    email = request.args.get("email", "")
-    tuplas = ClienteDatabase().assinatura_atual(cpf, nome, email)
-
-    # default=str evita erro ao serializar datas ou Decimal em JSON
-    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
-
-@cliente_blueprint.route("/cliente/faturas", methods=["GET"])
-def get_faturas_assinatura():
-    cpf = request.args.get("cpf", "")
-    nome = request.args.get("nome", "")
-    email = request.args.get("email", "")
-    tuplas = ClienteDatabase().faturas_assinatura(cpf, nome, email)
-
-    return Response(json.dumps(tuplas, default=str), mimetype="application/json"), 200
 
 
