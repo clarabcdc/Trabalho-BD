@@ -28,6 +28,7 @@ CREATE TABLE mensalidade (
     mes INT NOT NULL CHECK (mes BETWEEN 1 AND 12),
     ano INT NOT NULL,
     valor NUMERIC(10, 2) NOT NULL,
+    status_pagamento VARCHAR(20) NOT NULL DEFAULT 'pendente'
     PRIMARY KEY (cod_clube, mes, ano),
     FOREIGN KEY (cod_clube) REFERENCES clube(cod) ON DELETE CASCADE
 );
