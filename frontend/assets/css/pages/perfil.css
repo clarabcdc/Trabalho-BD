@@ -1,0 +1,384 @@
+.pagina-perfil {
+  max-width: 1080px;
+  margin: 36px auto 80px;
+  padding: 0 20px;
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #262830;
+}
+
+.perfil-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d9232e, #991b1b);
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.perfil-topo__info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.perfil-topo__titulo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.perfil-topo h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  color: #f9fafb;
+}
+
+.perfil-tipo-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #262830;
+  color: #d1d5db;
+  border: 1px solid #374151;
+}
+
+.perfil-tipo-badge--func {
+  background: rgba(217, 35, 46, 0.18);
+  color: #f87171;
+  border-color: rgba(217, 35, 46, 0.45);
+}
+
+.perfil-topo p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.92rem;
+}
+
+.btn-topo-dashboard {
+  background: #d9232e;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: background-color 0.15s;
+}
+
+.btn-topo-dashboard:hover {
+  background: #b91c26;
+}
+
+.perfil-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .perfil-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.perfil-card {
+  background: #16181f;
+  border: 1px solid #262830;
+  border-radius: 12px;
+  padding: 26px;
+}
+
+.perfil-card--assinatura {
+  background: radial-gradient(circle at 90% 10%, #24161a 0%, #16181f 65%);
+}
+
+.perfil-card__header {
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #262830;
+}
+
+.perfil-card__header h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  color: #f9fafb;
+}
+
+.perfil-card__header p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.86rem;
+}
+
+/* FORMULÁRIO DE DADOS */
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.campos-funcionario {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .campos-funcionario {
+    grid-template-columns: 1fr;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #d1d5db;
+}
+
+.campo input {
+  background: #101116;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 11px 14px;
+  color: #ffffff;
+  font-size: 0.94rem;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: #d9232e;
+}
+
+.campo input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.campo small {
+  color: #6b7280;
+  font-size: 0.76rem;
+}
+
+.btn-salvar-perfil {
+  margin-top: 6px;
+  background: #d9232e;
+  color: #ffffff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.btn-salvar-perfil:hover {
+  background: #b91c26;
+}
+
+.feedback-inline {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.feedback-inline.sucesso {
+  background: rgba(22, 163, 74, 0.15);
+  border: 1px solid #16a34a;
+  color: #4ade80;
+}
+
+/* DETALHES DA ASSINATURA / PASSE FUNCIONÁRIO */
+.assinatura-status-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #101116;
+  border: 1px solid #2a2d3a;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.assinatura-plano-nome {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.assinatura-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.assinatura-badge--ativa {
+  background: rgba(22, 163, 74, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.assinatura-badge--inativa {
+  background: rgba(217, 35, 46, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(217, 35, 46, 0.4);
+}
+
+.assinatura-metricas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.metrica-item {
+  background: #1b1d26;
+  border: 1px solid #262830;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.metrica-item span {
+  display: block;
+  font-size: 0.76rem;
+  color: #9ca3af;
+  margin-bottom: 4px;
+}
+
+.metrica-item strong {
+  font-size: 0.96rem;
+  color: #f3f4f6;
+}
+
+.assinatura-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-assinar-agora {
+  display: block;
+  text-align: center;
+  background: #d9232e;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.btn-assinar-agora:hover {
+  background: #b91c26;
+}
+
+.btn-cancelar-assinatura {
+  background: transparent;
+  border: 1px solid #4b5563;
+  color: #f87171;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.btn-cancelar-assinatura:hover {
+  border-color: #d9232e;
+  background: rgba(217, 35, 46, 0.12);
+}
+
+.texto-carregando {
+  color: #9ca3af;
+  font-size: 0.9rem;
+}
+
+/* =========================================================
+   ALINHAMENTO SIMÉTRICO DOS CARDS DO PERFIL
+   ========================================================= */
+.perfil-grid {
+  align-items: stretch;
+}
+
+.perfil-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.perfil-form,
+#conteudo-assinatura {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.btn-salvar-perfil {
+  margin-top: auto;
+}
+
+.assinatura-acoes {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.assinatura-acoes .btn-assinar-agora {
+  margin: 0;
+  text-align: center;
+  justify-content: center;
+}
+
+.btn-assinar-agora--secundario {
+  background: #262830;
+  border: 1px solid #374151;
+}
+
+.btn-assinar-agora--secundario:hover {
+  background: #2f323d;
+}
+
+.assinatura-acoes .btn-cancelar-assinatura {
+  grid-column: 1 / -1;
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 600px) {
+  .assinatura-acoes {
+    grid-template-columns: 1fr;
+  }
+}

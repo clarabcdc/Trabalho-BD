@@ -1,31 +1,196 @@
 .meus_pedidos {
-  max-width: 720px;
-  margin: 40px auto;
-  padding: 0 16px;
+  max-width: 960px;
+  margin: 36px auto 80px;
+  padding: 0 20px;
 }
 
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.ingresso {
+.pedidos-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #262830;
+}
+
+.pedidos-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  color: #f9fafb;
+}
+
+.pedidos-header p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.92rem;
+}
+
+.btn-atalho-assinatura {
+  background: #1b1d26;
+  border: 1px solid #374151;
+  color: #f3f4f6;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.btn-atalho-assinatura:hover {
+  border-color: #d9232e;
+  background: #222530;
+}
+
+.pedidos-secao {
+  margin-bottom: 42px;
+}
+
+.secao-titulo-wrap {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #eee;
-  padding: 16px;
+  margin-bottom: 18px;
 }
 
+.secao-titulo-wrap h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #f3f4f6;
+}
 
+.contador-badge {
+  background: #262830;
+  color: #9ca3af;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
 
-button {
+.contador-badge--ativo {
+  background: rgba(22, 163, 74, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.ingressos-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ingresso-card {
+  background: #16181f;
+  border: 1px solid #262830;
+  border-left: 4px solid #22c55e;
+  border-radius: 10px;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ingresso-card--historico {
+  border-left-color: #4b5563;
+  opacity: 0.78;
+}
+
+.ingresso-card__principal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ingresso-card__topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ingresso-card__titulo {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.status-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+}
+
+.status-pill--ativo {
+  background: rgba(22, 163, 74, 0.16);
+  color: #4ade80;
+}
+
+.status-pill--usado {
+  background: #262830;
+  color: #9ca3af;
+}
+
+.ingresso-card__detalhes {
+  color: #d1d5db;
+  font-size: 0.88rem;
+}
+
+.ingresso-card__meta {
+  color: #9ca3af;
+  font-size: 0.82rem;
+}
+
+.ingresso-card__acoes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.assento-tag {
+  background: #d9232e;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
   padding: 6px 12px;
+  border-radius: 6px;
 }
 
-button:hover {
-  color: #c91c1c;
+.ingresso-card--historico .assento-tag {
+  background: #374151;
+  color: #d1d5db;
+}
+
+.btn-remover-ingresso {
+  background: transparent;
+  border: 1px solid #374151;
+  color: #f87171;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-remover-ingresso:hover {
+  background: rgba(217, 35, 46, 0.14);
+  border-color: #d9232e;
+}
+
+.texto-vazio {
+  background: #16181f;
+  border: 1px dashed #2a2d3a;
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.9rem;
 }
