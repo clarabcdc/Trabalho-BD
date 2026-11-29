@@ -128,40 +128,41 @@ class ClienteDatabase():
 
     def historico_cliente(self, cpf=None, nome=None, email=None):
         query = """
-                SELECT i.id_ingresso, i.dia, i.horario, i.numero_assento, i.categoria, i.preco,
-                       f.titulo, s.formato_exibicao, c.nome AS cinema
-                FROM ingresso i
-                JOIN pedido p ON p.id_compra = i.id_compra
-                JOIN pessoa pe ON pe.cpf = p.cpf_cliente
-                JOIN sessao se ON se.dia = i.dia AND se.horario = i.horario AND se.id_sala = i.id_sala
-                JOIN filme f ON f.id_filme = se.id_filme
-                JOIN sala s ON s.id_sala = i.id_sala
-                JOIN cinema c ON c.id_cinema = s.id_cinema
-                """
-        coneccao = "WHERE"
-        filtro = False
+            SELECT
+                i.id_ingresso,
+                i.preco,
+                i.categoria,
+                i.numero_assento,
+                i.dia,
+                i.horario,
+                i.id_sala,
+                f.titulo,
+                (i.dia + i.horario) >= (NOW() AT TIME ZONE 'America/Sao_Paulo') AS ativo,
+                i.id_compra,
+                s.formato_exibicao,
+                c.nome AS cinema
+            FROM ingresso i
+            JOIN pedido p  ON p.id_compra = i.id_compra
+            JOIN pessoa pe ON pe.cpf = p.cpf_cliente
+            JOIN sessao se ON se.dia = i.dia AND se.horario = i.horario AND se.id_sala = i.id_sala
+            JOIN filme f   ON f.id_filme = se.id_filme
+            JOIN sala s    ON s.id_sala = i.id_sala
+            JOIN cinema c  ON c.id_cinema = s.id_cinema
+            WHERE 1=1
+        """
         params = []
 
         if cpf:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} pe.cpf = %s\n"
+            query += " AND pe.cpf = %s\n"
             params.append(cpf)
-            filtro = True
         if nome:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} LOWER(pe.nome) LIKE %s\n"
+            query += " AND LOWER(pe.nome) LIKE %s\n"
             params.append(f"%{nome.lower()}%")
-            filtro = True
         if email:
-            if filtro:
-                coneccao = "AND"
-            query += f" {coneccao} LOWER(pe.email) = %s\n"
+            query += " AND LOWER(pe.email) = %s\n"
             params.append(email.lower())
-            filtro = True
 
-        query += " ORDER BY i.dia DESC, i.horario DESC, i.numero_assento"
+        query += " ORDER BY i.dia DESC, i.horario DESC, i.numero_assento ASC"
         return self.db.execute_select_all(query, tuple(params))
 
     def assinatura_atual(self, cpf=None, nome=None, email=None):
