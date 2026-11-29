@@ -26,6 +26,28 @@ def post_pagamento():
 
     return jsonify("Pagamento adicionado"), 201
 
+@pagamento_blueprint.route("/finalizar_pagamento", methods=["POST"])
+def post_finalizar_pagamento():
+    dados = request.get_json()
+    cpf_cliente = dados.get("cpf_cliente")
+    valor_total = dados.get("valor_total")
+
+    pagamento = dados.get("pagamento")
+    nf = pagamento.get('nf')
+    data_pag = pagamento.get('data')
+    hora_pag = pagamento.get('hora')
+    forma_pag = pagamento.get('forma')
+
+    ingressos = dados.get('ingressos') or []
+    produtos = dados.get('produtos') or []
+
+    if not cpf_cliente or not nf or not ingressos:
+        return jsonify({"erro": "Dados obrigatórios ausentes (cpf_cliente, pagamento.nf ou ingressos)."}), 400
+    
+    PagamentoDatabase().post_finalizar_pagamento(cpf_cliente, valor_total, nf, data_pag, hora_pag, forma_pag, ingressos, produtos)
+
+    return jsonify("Pagamento adicionado"), 201
+
 
 @pagamento_blueprint.route("/pagamento", methods=["DELETE"])
 def delete_pagamento():
