@@ -46,18 +46,7 @@ class FilmesDatabase():
 
     def get_filmes_em_alta(self):
         query = """
-            SELECT
-                f.id_filme,
-                f.titulo,
-                f.genero,
-                f.classificacao,
-                f.ano,
-                f.duracao,
-                f.sinopse,
-                f.poster,
-                f.audio,
-                f.legenda,
-                COUNT(i.id_compra) AS total_ingressos
+            SELECT f.id_filme, f.titulo, f.genero, f.poster, COUNT(i.id_compra) AS total_ingressos
             FROM filme f
             LEFT JOIN sessao s
                 ON s.id_filme = f.id_filme
@@ -65,16 +54,29 @@ class FilmesDatabase():
                 ON i.dia = s.dia
                AND i.horario = s.horario
                AND i.id_sala = s.id_sala
-            GROUP BY
-                f.id_filme, f.titulo, f.genero, f.classificacao,
-                f.ano, f.duracao, f.sinopse, f.poster, f.audio, f.legenda
-            ORDER BY
-                total_ingressos DESC,
-                f.ano DESC,
-                f.titulo ASC
+            GROUP BY f.id_filme
+            ORDER BY total_ingressos DESC, f.ano DESC, f.titulo ASC
             LIMIT 10;
         """
         return self.db.execute_select_all(query)
+
+    def get_filmes_em_cartaz_filial(self, id_cinema, data_inicio, data_fim):
+        query = """
+            SELECT f.id_filme, f.titulo, f.genero, f.classificacao, f.ano, f.duracao, f.poster, f.audio, f.legenda, COUNT(*) AS total_sessoes,
+                STRING_AGG(DISTINCT COALESCE(sa.formato_exibicao, '2D'), ', ') AS formatos, 
+                STRING_AGG(
+                    DISTINCT TO_CHAR(se.dia, 'YYYY-MM-DD'), ',' ORDER BY TO_CHAR(se.dia, 'YYYY-MM-DD')) AS dias_sessoes
+            FROM filme f
+            INNER JOIN sessao se
+                ON se.id_filme = f.id_filme
+            INNER JOIN sala sa
+                ON sa.id_sala = se.id_sala
+            WHERE sa.id_cinema = %s
+              AND se.dia BETWEEN %s AND %s
+            GROUP BY f.id_filme
+            ORDER BY total_sessoes DESC, f.titulo ASC;
+        """
+        return self.db.execute_select_all(query, (id_cinema, data_inicio, data_fim))
 
     def post_filmes(self, titulo, genero, classificacao, ano, duracao, sinopse, poster, audio, legenda):
         statement = f"""
