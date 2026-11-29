@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assinar Clube | Big Screen</title>
+
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+<link rel="stylesheet" href="../../assets/css/pages/assinar_clube.css" />
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="assinar-pagina container">
+    <a href="./clube.html" class="assinar-voltar">← Voltar para os planos</a>
+
+    <div class="assinar-layout">
+      <!-- COLUNA ESQUERDA: DADOS DO TITULAR E PAGAMENTO -->
+      <section class="assinar-coluna">
+        <div class="assinar-card">
+          <h1>Finalizar Assinatura</h1>
+          <p class="assinar-subtitulo">Confirme seus dados e escolha a forma de pagamento da primeira mensalidade.</p>
+
+          <div id="box-titular" class="titular-box"></div>
+
+          <div class="campo-grupo">
+            <label>Forma de Pagamento</label>
+            <div class="formas-grid">
+              <label class="forma-opcao selecionada">
+                <input type="radio" name="forma_pagamento" value="PIX" checked />
+                <span class="forma-opcao__titulo">💠 PIX</span>
+                <span class="forma-opcao__desc">Ativação imediata</span>
+              </label>
+
+              <label class="forma-opcao">
+                <input type="radio" name="forma_pagamento" value="Cartão de Crédito" />
+                <span class="forma-opcao__titulo">💳 Cartão de Crédito</span>
+                <span class="forma-opcao__desc">Renovação mensal</span>
+              </label>
+
+              <label class="forma-opcao">
+                <input type="radio" name="forma_pagamento" value="Cartão de Débito" />
+                <span class="forma-opcao__titulo">🏦 Cartão de Débito</span>
+                <span class="forma-opcao__desc">Débito à vista</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="assinar-acoes">
+            <a href="./clube.html" class="btn btn--outline">Cancelar</a>
+            <button type="button" id="btn-confirmar-assinatura" class="btn btn--primary">
+              Confirmar e Assinar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: RESUMO DO PLANO ESCOLHIDO -->
+      <aside class="assinar-resumo" id="resumo-plano-box">
+        <span class="resumo-tag" id="resumo-tag">CLUBE BIG SCREEN</span>
+        <h2 id="resumo-nome">Carregando plano...</h2>
+        <p class="resumo-desc" id="resumo-desc"></p>
+
+        <div class="resumo-preco">
+          <span>R$</span>
+          <strong id="resumo-valor">0,00</strong>
+          <small>/mês</small>
+        </div>
+
+        <ul class="resumo-beneficios" id="resumo-beneficios"></ul>
+
+        <div class="resumo-rodape">
+          <div class="resumo-linha">
+            <span>Primeira cobrança</span>
+            <strong id="resumo-data-hoje">--/--/----</strong>
+          </div>
+          <div class="resumo-linha resumo-linha--total">
+            <span>Total hoje</span>
+            <strong id="resumo-total">R$ 0,00</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="../../assets/js/pages/assinar_clube.js"></script>
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'assinatura', basePath: '../..' });
+  </script>
+
+  
+</body>
+</html>

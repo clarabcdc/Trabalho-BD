@@ -1,0 +1,215 @@
+.assinar-pagina {
+  padding-top: calc(var(--header-height) + 2rem);
+  padding-bottom: 4rem;
+}
+
+.assinar-voltar {
+  display: inline-block;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  margin-bottom: 1.5rem;
+  transition: color var(--transition-fast);
+}
+
+.assinar-voltar:hover {
+  color: var(--text-primary);
+}
+
+.assinar-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.assinar-card,
+.assinar-resumo {
+  background: var(--surface-card, #18181f);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.assinar-card h1 {
+  font-size: 1.65rem;
+  margin-bottom: 0.4rem;
+}
+
+.assinar-subtitulo {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  margin-bottom: 1.75rem;
+}
+
+/* Dados do Titular */
+.titular-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.titular-item span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.titular-item strong {
+  font-size: 0.95rem;
+}
+
+/* Formas de Pagamento */
+.campo-grupo > label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.85rem;
+}
+
+.formas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.forma-opcao {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.forma-opcao input[type="radio"] {
+  display: none;
+}
+
+.forma-opcao:hover {
+  border-color: rgba(224, 36, 36, 0.5);
+}
+
+.forma-opcao.selecionada {
+  border-color: var(--brand-red);
+  background: rgba(224, 36, 36, 0.12);
+}
+
+.forma-opcao__titulo {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.forma-opcao__desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.assinar-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+}
+
+/* Resumo do Plano */
+.assinar-resumo--vip {
+  border-color: rgba(229, 169, 26, 0.5);
+  background: linear-gradient(160deg, rgba(229, 169, 26, 0.1) 0%, #18181f 65%);
+}
+
+.resumo-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff6b6b;
+  margin-bottom: 0.4rem;
+}
+
+.assinar-resumo--vip .resumo-tag,
+.assinar-resumo--vip h2 {
+  color: var(--accent-gold);
+}
+
+.assinar-resumo h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.resumo-desc {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  margin-bottom: 1.25rem;
+}
+
+.resumo-preco {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.resumo-preco strong {
+  font-size: 2.35rem;
+  line-height: 1;
+}
+
+.resumo-beneficios {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.resumo-beneficios li {
+  display: flex;
+  gap: 0.55rem;
+  font-size: var(--fs-sm);
+}
+
+.resumo-beneficios li::before {
+  content: "✓";
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.resumo-rodape {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.resumo-linha {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.resumo-linha--total {
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  padding-top: 0.4rem;
+}
+
+@media (max-width: 860px) {
+  .assinar-layout,
+  .formas-grid,
+  .titular-box {
+    grid-template-columns: 1fr;
+  }
+}

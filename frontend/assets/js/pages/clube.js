@@ -224,7 +224,7 @@ function assinar(idPlano) {
   if (!plano) return;
 
   salvarPlanoPendente(plano);
-  definirRetornoAssinatura('../cliente/compra.html?fluxo=assinatura');
+  definirRetornoAssinatura(`../cliente/assinar_clube.html?plano=${idPlano}`);
 
   const usuario = obterClienteLogado();
   if (!usuario) {
@@ -232,7 +232,7 @@ function assinar(idPlano) {
     return;
   }
 
-  window.location.href = './compra.html?fluxo=assinatura';
+  window.location.href = `./assinar_clube.html?plano=${idPlano}`;
 }
 
 export async function initClube() {

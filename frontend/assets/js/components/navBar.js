@@ -212,7 +212,7 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
           <span>Minhas Compras</span>
         </a>
 
-        <a href="${basePath}/pages/perfil.html#assinatura" class="bs-user-dropdown__item" role="menuitem">
+        <a href="${basePath}/pages/cliente/minha_assinatura.html" class="bs-user-dropdown__item" role="menuitem">
           <span>⭐</span>
           <span>Minha Assinatura</span>
         </a>
