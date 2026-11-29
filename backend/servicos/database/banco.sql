@@ -24,7 +24,7 @@ CREATE TABLE assinatura (
     data_ass DATE,
     FOREIGN KEY (cpf) REFERENCES cliente(cpf) ON DELETE CASCADE,
     FOREIGN KEY (cod_clube) REFERENCES clube(cod)
-)
+);
 
 -- Entidade Fraca: Mensalidade (depende de Clube)
 CREATE TABLE mensalidade (

@@ -113,7 +113,7 @@ INSERT INTO cliente (cpf) VALUES
 
 
 INSERT INTO assinatura (cpf, cod_clube, status_assinatura, data_ass) VALUES 
-
+('111.111.111-11', 1, 'Ativo', CURRENT_DATE),
 
 
 

@@ -103,7 +103,7 @@ async function carregarMinhaAssinatura() {
       : `email=${encodeURIComponent(usuario.email || '')}`;
 
     const [resClientes, resClubes, resFaturas] = await Promise.all([
-      apiGet(`/cliente?${queryParam}`),
+      apiGet(`/cliente/assinatura?${queryParam}`),
       apiGet('/clube').catch(() => []),
       apiGet(`/cliente/faturas?${queryParam}`).catch(() => []),
     ]);

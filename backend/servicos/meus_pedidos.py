@@ -16,13 +16,14 @@ class MeusPedidosDatabase():
     def get_assinatura(self, cpf):
         return self.db.execute_select_one(
             """
-            SELECT cl.tipo AS clube, c.status_assinatura, c.data_ass,
-                   (SELECT m.valor FROM mensalidade m
-                    WHERE m.cod_clube = c.cod_clube
+            SELECT cl.tipo AS clube, a.status_assinatura, a.data_ass,
+                   (SELECT m.valor FROM mensalidade m, assinatura a
+                    WHERE m.cod_clube = a.cod_clube
                       AND m.mes = EXTRACT(month FROM CURRENT_DATE)
                       AND m.ano = EXTRACT(year FROM CURRENT_DATE)) AS mensalidade_atual
             FROM cliente c
-            LEFT JOIN clube cl ON cl.cod = c.cod_clube
+            LEFT JOIN assinatura a ON a.cpf = c.cpf
+            LEFT JOIN clube cl ON cl.cod = a.cod_clube
             WHERE c.cpf = %s
             """, (cpf,))
 
