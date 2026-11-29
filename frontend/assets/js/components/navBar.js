@@ -6,10 +6,11 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
   const totalItens = carrinho.reduce((acc, item) => acc + (item.quantidade || 1), 0);
   const usuarioLogado = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');
 
+  const isGerente = usuarioLogado?.tipo === 'gerente';
   const isFuncionario =
     usuarioLogado &&
     (usuarioLogado.tipo === 'funcionario' ||
-      usuarioLogado.tipo === 'gerente' ||
+      isGerente ||
       Boolean(usuarioLogado.funcao));
 
   const links = [
@@ -47,13 +48,22 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
   let areaUsuarioHTML = `<a href="${basePath}/pages/auth/login.html" class="btn-entrar">Entrar</a>`;
 
   if (usuarioLogado) {
-    const labelCargo = usuarioLogado.tipo === 'gerente' ? 'Gerente de Unidade' : 'Funcionário';
+    const labelCargo = isGerente ? 'Gerente de Unidade' : 'Funcionário';
+
+    const itensGerenteHTML = isGerente
+      ? ''
+      : '';
 
     const itensDropdownHTML = isFuncionario
       ? `
         <a href="${basePath}/pages/funcionario/dashboard.html" class="bs-user-dropdown__item" role="menuitem">
           <span>📊</span>
           <span>Painel Dashboard</span>
+        </a>
+
+        <a href="${basePath}/pages/funcionario/buscar_cliente.html" class="bs-user-dropdown__item" role="menuitem">
+          <span>🔎</span>
+          <span>Buscar Cliente</span>
         </a>
 
         <a href="${basePath}/pages/cliente/filmes.html" class="bs-user-dropdown__item" role="menuitem">
@@ -65,6 +75,8 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
           <span>🍿</span>
           <span>Venda Bomboniere</span>
         </a>
+
+        ${itensGerenteHTML}
       `
       : `
         <a href="${basePath}/pages/perfil.html" class="bs-user-dropdown__item" role="menuitem">
