@@ -5,9 +5,9 @@ import { apiGet } from '../services/api.js';
 const API_URL = 'http://localhost:8000';
 
 const CATEGORIAS_INGRESSO = [
-  { id: 'Inteira', nome: 'Inteira', preco: 40.00, desc: 'Ingresso padrão' },
-  { id: 'Meia', nome: 'Meia Entrada', preco: 20.00, desc: 'Estudante, Idoso, PCD ou Prof. Educação' },
-  { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00, desc: 'Desconto exclusivo assinantes' }
+  { id: 'Inteira', nome: 'Inteira', preco: 40.00},
+  { id: 'Meia', nome: 'Meia Entrada', preco: 20.00},
+  { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00}
 ];
 
 const paramsUrl = new URLSearchParams(window.location.search);
@@ -477,18 +477,15 @@ function renderizarEtapaIngressos() {
       const optionsHtml = CATEGORIAS_INGRESSO.map(
         (cat) =>
           `<option value="${cat.id}" ${item.categoria === cat.id ? 'selected' : ''}>
-            ${cat.nome} — ${formatarMoeda(cat.preco)}
+            ${cat.nome}
           </option>`
       ).join('');
 
-      const catAtual = CATEGORIAS_INGRESSO.find((c) => c.id === item.categoria) || CATEGORIAS_INGRESSO[0];
 
       card.innerHTML = `
         <div class="ingresso-item__assento">
           <span class="assento-badge">${item.numero_assento}</span>
           <div class="ingresso-item__info">
-            <strong>Assento ${item.numero_assento}</strong>
-            <span class="desc-cat">${catAtual.desc}</span>
           </div>
         </div>
 
@@ -506,7 +503,7 @@ function renderizarEtapaIngressos() {
         pedidosCheckout[pedIdx].ingressos[ingIdx].categoria = novaCat.id;
         pedidosCheckout[pedIdx].ingressos[ingIdx].preco = Number(novaCat.preco);
 
-        card.querySelector('.desc-cat').textContent = novaCat.desc;
+        
         card.querySelector('.ingresso-item__preco').textContent = formatarMoeda(novaCat.preco);
         atualizarResumo();
       });
@@ -668,12 +665,7 @@ function irParaEtapa(novaEtapa) {
     p.classList.toggle('ativa', idx + 1 === etapaAtual);
   });
 
-  document.querySelectorAll('.stepper__item').forEach((btn) => {
-    const step = Number(btn.dataset.step);
-    btn.classList.remove('ativo', 'concluido');
-    if (step === etapaAtual) btn.classList.add('ativo');
-    if (step < etapaAtual) btn.classList.add('concluido');
-  });
+
 
   const btnProximo = document.getElementById('btn-proximo');
 
@@ -688,9 +680,6 @@ function irParaEtapa(novaEtapa) {
   }
 }
 
-document.querySelectorAll('.stepper__item').forEach((btn) => {
-  btn.addEventListener('click', () => irParaEtapa(Number(btn.dataset.step)));
-});
 
 document.getElementById('btn-voltar').addEventListener('click', () => {
   if (etapaAtual > 1 && pedidosCheckout.length > 0) {

@@ -26,65 +26,7 @@ body {
   padding: 28px;
 }
 
-/* STEPPER */
-.stepper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding-bottom: 24px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid #262830;
-}
 
-.stepper__item {
-  background: transparent;
-  border: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #6b7280;
-  font-weight: 600;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-
-.stepper__num {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background-color: #262830;
-  color: #9ca3af;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.stepper__item.ativo {
-  color: #ffffff;
-}
-
-.stepper__item.ativo .stepper__num {
-  background-color: #d9232e;
-  color: #ffffff;
-}
-
-.stepper__item.concluido {
-  color: #d1d5db;
-}
-
-.stepper__item.concluido .stepper__num {
-  background-color: #16a34a;
-  color: #ffffff;
-}
-
-.stepper__linha {
-  width: 48px;
-  height: 2px;
-  background-color: #262830;
-}
 
 /* PAINÉIS */
 .etapa-painel {
