@@ -18,6 +18,7 @@ class AuthDatabase:
                 f.funcao,
                 f.id_cinema,
                 ci.nome AS nome_cinema,
+                ci.localizacao AS localizacao_cinema,
                 c.cod_clube,
                 c.status_assinatura
             FROM usuario u
@@ -35,7 +36,7 @@ class AuthDatabase:
                   u.senha = %s
                   OR (
                       u.senha = p.cpf
-                      AND regexp_replace(u.senha, '\\D', '', 'g') = regexp_replace(%s, '\\D', '', 'g')
+                      AND regexp_replace(u.senha, '\D', '', 'g') = regexp_replace(%s, '\D', '', 'g')
                   )
               );
         """

@@ -4,6 +4,12 @@ const usuario = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');
 
 if (!usuario) {
   window.location.href = '../auth/login.html';
+} else if (
+  usuario.tipo === 'funcionario' ||
+  usuario.tipo === 'gerente' ||
+  Boolean(usuario.funcao)
+) {
+  window.location.href = '../funcionario/dashboard.html';
 }
 
 const resumoEl = document.getElementById('secao-resumo-plano');
@@ -269,7 +275,6 @@ async function carregarMinhaAssinatura() {
 function renderizarFaturas(faturasReais, cliente, nomePlano, mensalidades) {
   let lista = [...faturasReais];
 
-  // Fallback para clientes que já vieram ativos no banco inicial sem NF-ASS registrada
   if (!lista.length && cliente?.data_ass && mensalidades.length) {
     const [anoIni, mesIni, diaIni] = String(cliente.data_ass).split('T')[0].split('-').map(Number);
     const hoje = new Date();
