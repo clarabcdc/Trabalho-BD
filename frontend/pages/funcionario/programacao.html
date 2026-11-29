@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filmes e Sessões | Big Screen</title>
+
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/pages/programacao.css" />
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="pagina-prog">
+    <header class="prog-header">
+      <div>
+        <span class="prog-tag" id="badge-filial">Filial</span>
+        <h1>Programação: Filmes e Sessões</h1>
+        <p class="prog-subtitulo">
+          Visualize o catálogo em cartaz, cadastre novos filmes e programe sessões para as salas da sua unidade.
+        </p>
+      </div>
+
+      <div class="prog-tabs" role="tablist">
+        <button type="button" class="prog-tab ativa" data-aba="sessoes"> Sessões da Unidade</button>
+        <button type="button" class="prog-tab" data-aba="filmes"> Catálogo de Filmes</button>
+      </div>
+    </header>
+
+    <!-- =====================================
+         ABA 1: SESSÕES DA UNIDADE
+         ===================================== -->
+    <section id="painel-sessoes" class="prog-grid">
+      <div class="prog-card">
+        <h2>Nova Sessão</h2>
+        <form id="form-nova-sessao" class="prog-form">
+          <label class="prog-field">
+            <span>Filme *</span>
+            <select id="sessao-filme" required>
+              <option value="">Carregando filmes...</option>
+            </select>
+          </label>
+
+          <label class="prog-field">
+            <span>Sala da Unidade *</span>
+            <select id="sessao-sala" required>
+              <option value="">Carregando salas...</option>
+            </select>
+          </label>
+
+          <div class="prog-row-2">
+            <label class="prog-field">
+              <span>Data *</span>
+              <input type="date" id="sessao-dia" required />
+            </label>
+
+            <label class="prog-field">
+              <span>Horário *</span>
+              <input type="time" id="sessao-horario" required />
+            </label>
+          </div>
+
+          <p id="feedback-sessao" class="prog-feedback" hidden></p>
+
+          <button type="submit" id="btn-salvar-sessao" class="btn-prog-primario">
+            + Agendar Sessão
+          </button>
+        </form>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-lista-topo">
+          <h2>Sessões Programadas</h2>
+          <span id="contador-sessoes" class="prog-contador">0 sessões</span>
+        </div>
+
+        <div class="prog-busca-wrap">
+          <input
+            type="search"
+            id="busca-sessoes"
+            class="prog-busca-input"
+            placeholder="Pesquisar sessão por filme, sala ou data (ex: 29/11)..."
+          />
+        </div>
+
+        <div class="tabela-wrapper">
+          <table class="tabela-prog">
+            <thead>
+              <tr>
+                <th>Filme</th>
+                <th>Sala</th>
+                <th>Data</th>
+                <th>Horário</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-sessoes">
+              <tr><td colspan="4" class="tabela-vazia">Carregando sessões...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ABA 2: CATÁLOGO DE FILMES
+         ===================================== -->
+    <section id="painel-filmes" class="prog-grid" hidden>
+      <div class="prog-card">
+        <h2>Novo Filme</h2>
+        <form id="form-novo-filme" class="prog-form">
+          <label class="prog-field">
+            <span>Título *</span>
+            <input type="text" id="filme-titulo" placeholder="Ex: Se Beber Não Case" required />
+          </label>
+
+          <div class="prog-row-2">
+            <label class="prog-field">
+              <span>Gênero *</span>
+              <input type="text" id="filme-genero" placeholder="Comédia" required />
+            </label>
+
+            <label class="prog-field">
+              <span>Classificação *</span>
+              <select id="filme-classificacao" required>
+                <option value="Livre">Livre</option>
+                <option value="10 anos">10 anos</option>
+                <option value="12 anos">12 anos</option>
+                <option value="14 anos" selected>14 anos</option>
+                <option value="16 anos">16 anos</option>
+                <option value="18 anos">18 anos</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="prog-row-2">
+            <label class="prog-field">
+              <span>Ano *</span>
+              <input type="number" id="filme-ano" value="2026" min="1900" max="2100" required />
+            </label>
+
+            <label class="prog-field">
+              <span>Duração (min) *</span>
+              <input type="number" id="filme-duracao" placeholder="120" min="1" required />
+            </label>
+          </div>
+
+          <div class="prog-row-2">
+            <label class="prog-field">
+              <span>Áudio *</span>
+              <select id="filme-audio" required>
+                <option value="Dublado">Dublado</option>
+                <option value="Legendado">Legendado</option>
+                <option value="Original">Original</option>
+              </select>
+            </label>
+
+            <label class="prog-field">
+              <span>Legenda *</span>
+              <select id="filme-legenda" required>
+                <option value="Português">Português</option>
+                <option value="Sem Legenda">Sem Legenda</option>
+                <option value="Inglês">Inglês</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="prog-field">
+            <span>Imagem do Pôster *</span>
+            <input type="file" id="filme-poster-arquivo" accept="image/jpeg,image/png,image/webp" required />
+          </label>
+
+          <label class="prog-field">
+            <span>Sinopse *</span>
+            <textarea id="filme-sinopse" rows="3" placeholder="Resumo da história do filme..." required></textarea>
+          </label>
+
+          <p id="feedback-filme" class="prog-feedback" hidden></p>
+
+          <button type="submit" id="btn-salvar-filme" class="btn-prog-primario">
+            + Cadastrar Filme
+          </button>
+        </form>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-lista-topo">
+          <h2>Todos os Filmes</h2>
+          <span id="contador-filmes" class="prog-contador">0 filmes</span>
+        </div>
+
+        <div class="prog-busca-wrap">
+          <input
+            type="search"
+            id="busca-filmes"
+            class="prog-busca-input"
+            placeholder="Pesquisar filme por título, gênero ou classificação..."
+          />
+        </div>
+
+        <div id="lista-cards-filmes" class="filmes-admin-lista">
+          <p class="tabela-vazia">Carregando catálogo...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../../assets/js/pages/programacao.js"></script>
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'dashboard', basePath: '../..' });
+  </script>
+</body>
+</html>

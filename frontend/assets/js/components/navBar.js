@@ -73,6 +73,11 @@ export function renderNavbar({ activePage = 'home', basePath = '.' } = {}) {
             <span>👥</span>
             <span>Gerenciar Equipe</span>
           </a>
+
+          <a href="${basePath}/pages/funcionario/programacao.html" class="bs-user-dropdown__item" role="menuitem">
+            <span>🎬</span>
+            <span>Filmes e Sessões</span>
+          </a>
         `
             : ''
         }

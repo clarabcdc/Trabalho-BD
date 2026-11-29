@@ -10,9 +10,6 @@
 
 .equipe-tag {
   display: inline-block;
-  background: rgba(217, 35, 46, 0.16);
-  color: #f87171;
-  border: 1px solid rgba(217, 35, 46, 0.4);
   font-size: 0.78rem;
   font-weight: 700;
   padding: 0.25rem 0.65rem;
@@ -56,16 +53,6 @@
   margin: 0 0 0.75rem;
   font-size: 1.15rem;
   color: #ffffff;
-}
-
-.equipe-aviso-senha {
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  color: #bfdbfe;
-  font-size: 0.82rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 8px;
-  margin: 0 0 1.1rem;
 }
 
 .equipe-form {
@@ -199,14 +186,9 @@
   border-radius: 6px;
   font-size: 0.78rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
   color: #f3f4f6;
 }
 
-.badge-funcao--gerente {
-  background: rgba(217, 35, 46, 0.18);
-  color: #fca5a5;
-}
 
 .col-acoes {
   text-align: right !important;

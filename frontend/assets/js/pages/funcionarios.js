@@ -134,10 +134,6 @@ async function carregarFuncionarios() {
 }
 
 async function removerFuncionario(cpfOriginal, nome) {
-  const confirmou = window.confirm(
-    `Tem certeza que deseja remover o acesso de ${nome} (${formatarCPF(cpfOriginal)})?`
-  );
-  if (!confirmou) return;
 
   try {
     const response = await fetch(
