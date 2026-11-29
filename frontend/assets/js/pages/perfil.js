@@ -161,9 +161,7 @@ async function carregarAssinaturaCliente(cpf, email) {
               }
             </small>
           </div>
-          <span class="assinatura-badge assinatura-badge--inativa">
-            ${statusLower === 'cancelado' || statusLower === 'cancelada' ? 'Cancelada' : 'Inativa'}
-          </span>
+         
         </div>
         <div class="assinatura-acoes">
           <a href="./cliente/clube.html" class="btn-assinar-agora">Conhecer Planos</a>
@@ -210,7 +208,7 @@ async function carregarAssinaturaCliente(cpf, email) {
             ✓ Assinatura ativa${valorMensalAtual !== null ? ` · ${formatarMoeda(valorMensalAtual)}/mês` : ''}
           </small>
         </div>
-        <span class="assinatura-badge assinatura-badge--ativa">Ativa</span>
+        
       </div>
 
       <div class="assinatura-metricas">

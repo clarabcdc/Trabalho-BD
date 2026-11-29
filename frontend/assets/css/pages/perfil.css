@@ -235,26 +235,7 @@
   margin-bottom: 2px;
 }
 
-.assinatura-badge {
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
 
-.assinatura-badge--ativa {
-  background: rgba(22, 163, 74, 0.18);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.4);
-}
-
-.assinatura-badge--inativa {
-  background: rgba(217, 35, 46, 0.16);
-  color: #f87171;
-  border: 1px solid rgba(217, 35, 46, 0.4);
-}
 
 .assinatura-metricas {
   display: grid;
@@ -318,7 +299,7 @@
 
 .btn-cancelar-assinatura:hover {
   border-color: #d9232e;
-  background: rgba(217, 35, 46, 0.12);
+ 
 }
 
 .texto-carregando {
