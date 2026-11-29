@@ -16,6 +16,7 @@ from rotas.pedido import pedido_blueprint
 from rotas.pedido_produto import pedido_produto_blueprint
 from rotas.ingresso import ingresso_blueprint
 from rotas.cadastro import cadastro_blueprint
+from rotas.meus_pedidos import meus_pedidos_blueprint
 
 
 app = Flask(__name__)
@@ -41,6 +42,7 @@ app.register_blueprint(pedido_blueprint)
 app.register_blueprint(pedido_produto_blueprint)
 app.register_blueprint(ingresso_blueprint)
 app.register_blueprint(cadastro_blueprint)
+app.register_blueprint(meus_pedidos_blueprint)
 
 
 app.run("0.0.0.0", port=8000, debug=False)
