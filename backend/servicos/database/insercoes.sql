@@ -152,6 +152,12 @@ INSERT INTO mensalidade (cod_clube, mes, ano, valor) VALUES
 (3, 10, 2026, 69.90),
 (3, 11, 2026, 69.90),
 (3, 12, 2026, 69.90);
+
+INSERT INTO usuario (cpf, senha)
+SELECT cpf, cpf
+FROM pessoa
+ON CONFLICT (cpf) DO NOTHING;
+
 -- ==========================================
 -- 2. ESTRUTURA FÍSICA DO CINEMA E EQUIPE
 -- ==========================================

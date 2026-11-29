@@ -32,23 +32,36 @@ class ClienteDatabase():
         query += " ORDER BY p.nome"
         return self.db.execute_select_all(query, tuple(params))
 
-    def post_cliente(self, cpf, nome, email):
-        #  quem é funcionário não pode ser cliente
+    def post_cliente(self, cpf, nome, email, senha=""):
+        # Quem é funcionário não pode ser cliente
         existe = self.db.execute_select_one(
             "SELECT 1 FROM funcionario WHERE cpf = %s", (cpf,)
         )
         if existe:
             return False
 
-        # Os dois INSERTs numa transação para que se o segundo falhar, o primeiro é desfeito
         try:
             self.db._ensure_connection()
             cur = self.db.cursor
             cur.execute(
-                "INSERT INTO pessoa (cpf, nome, email) VALUES (%s, %s, %s)",
-                (cpf, nome, email),
+                """
+                WITH nova_pessoa AS (
+                    INSERT INTO pessoa (cpf, nome, email)
+                    VALUES (%s, %s, %s)
+                    RETURNING cpf
+                ),
+                novo_usuario AS (
+                    INSERT INTO usuario (cpf, senha)
+                    SELECT cpf, COALESCE(NULLIF(TRIM(%s), ''), cpf)
+                    FROM nova_pessoa
+                    RETURNING cpf
+                )
+                INSERT INTO cliente (cpf)
+                SELECT cpf
+                FROM novo_usuario;
+                """,
+                (cpf, nome, email, senha),
             )
-            cur.execute("INSERT INTO cliente (cpf) VALUES (%s)", (cpf,))
             self.db.conn.commit()
             return True
         except Exception as e:
