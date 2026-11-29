@@ -20,3 +20,17 @@
 .login__redirect:hover {
   color: #c91c1c;
 }
+
+.login__aviso {
+  background-color: rgba(224, 36, 36, 0.14);
+  border: 1px solid rgba(224, 36, 36, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  font-size: var(--fs-sm);
+}
+.login__aviso[hidden] { display: none; }
+
+.login__dica {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

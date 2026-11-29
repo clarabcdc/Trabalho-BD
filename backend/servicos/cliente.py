@@ -1,3 +1,5 @@
+import uuid
+from psycopg2 import errors as pg_errors
 from servicos.database.conector import DatabaseManager
 
 # Classe cliente, permite acesso aos dados para operação de clientes
@@ -7,7 +9,7 @@ class ClienteDatabase():
         # Usa o banco de dados passado por parâmetro 
         self.db = db_provider if db_provider else DatabaseManager()
 
-    def get_clientes(self, cpf=None, nome=None):
+    def get_clientes(self, cpf=None, nome=None, email=None):
         # Busca por dados pessoais junto com as informações de assinatura do cliente
         query = """
             SELECT p.cpf, p.nome, p.email,
@@ -24,6 +26,9 @@ class ClienteDatabase():
         if nome:
             query += " AND LOWER(p.nome) LIKE %s"
             params.append(f"%{nome.lower()}%")
+        if email:
+            query += " AND LOWER(p.email) = %s"
+            params.append(email.lower())
         query += " ORDER BY p.nome"
         return self.db.execute_select_all(query, tuple(params))
 
@@ -50,6 +55,110 @@ class ClienteDatabase():
             print(f"Erro no banco: {e}")
             self.db.conn.rollback()
             return False
+
+    # Formas de pagamento aceitas (as mesmas usadas nos dados de exemplo do grupo)
+    FORMAS_PAGAMENTO = ("Cartão de Crédito", "Cartão de Débito", "PIX")
+
+    # Horário de Brasília, para o servidor (que costuma rodar em UTC) gravar data/hora certas
+    AGORA = "(NOW() AT TIME ZONE 'America/Sao_Paulo')"
+
+    def assinar_com_pagamento(self, cpf, cod_clube, forma):
+        """Cobra a mensalidade e ativa a assinatura numa única transação.
+
+        Segue o diagrama ER: Cliente (Faz) Pedido (Pago por) Pagamento
+        e Cliente (Assina) Clube. O valor vem da Mensalidade do clube,
+        nunca do front-end. Devolve (resultado, erro).
+        """
+        if forma not in self.FORMAS_PAGAMENTO:
+            return None, "forma de pagamento inválida"
+        try:
+            cod_clube = int(cod_clube)
+        except (TypeError, ValueError):
+            return None, "plano inválido"
+
+        try:
+            self.db._ensure_connection()
+            cur = self.db.cursor
+
+            cur.execute(
+                "SELECT cod_clube, status_assinatura FROM cliente WHERE cpf = %s", (cpf,)
+            )
+            cliente = cur.fetchone()
+            if not cliente:
+                self.db.conn.rollback()
+                return None, "cliente não encontrado"
+
+            ja_assina = (
+                cliente["cod_clube"] is not None
+                and int(cliente["cod_clube"]) == cod_clube
+                and str(cliente["status_assinatura"] or "").lower() == "ativo"
+            )
+            if ja_assina:
+                self.db.conn.rollback()
+                return None, "você já assina este plano"
+
+            # Mensalidade (entidade fraca de Clube): a do mês atual ou a mais recente
+            cur.execute(
+                f"""
+                SELECT valor FROM mensalidade
+                WHERE cod_clube = %s
+                ORDER BY (mes = EXTRACT(MONTH FROM {self.AGORA})
+                          AND ano = EXTRACT(YEAR FROM {self.AGORA})) DESC,
+                         ano DESC, mes DESC
+                LIMIT 1
+                """,
+                (cod_clube,),
+            )
+            mensalidade = cur.fetchone()
+            if not mensalidade:
+                self.db.conn.rollback()
+                return None, "plano sem mensalidade cadastrada"
+            valor = mensalidade["valor"]
+
+            # Pagamento -> Pedido -> assinatura do cliente, tudo ou nada
+            nf = f"NF-ASS-{uuid.uuid4().hex[:12].upper()}"
+            cur.execute(
+                f"""
+                INSERT INTO pagamento (nf, data, hora, forma)
+                VALUES (%s, {self.AGORA}::date, date_trunc('second', {self.AGORA})::time, %s)
+                """,
+                (nf, forma),
+            )
+            cur.execute(
+                """
+                INSERT INTO pedido (valor, cpf_cliente, nf_pagamento)
+                VALUES (%s, %s, %s) RETURNING id_compra
+                """,
+                (valor, cpf, nf),
+            )
+            id_compra = cur.fetchone()["id_compra"]
+            cur.execute(
+                f"""
+                UPDATE cliente
+                SET cod_clube = %s, status_assinatura = 'Ativo', data_ass = {self.AGORA}::date
+                WHERE cpf = %s
+                """,
+                (cod_clube, cpf),
+            )
+            self.db.conn.commit()
+            return {
+                "nf": nf,
+                "id_compra": id_compra,
+                "valor": valor,
+                "forma": forma,
+                "cod_clube": cod_clube,
+            }, None
+
+        except pg_errors.UniqueViolation:
+            self.db.conn.rollback()
+            return None, "este plano já está vinculado a outro cliente (UNIQUE em cliente.cod_clube)"
+        except pg_errors.ForeignKeyViolation:
+            self.db.conn.rollback()
+            return None, "plano inexistente"
+        except Exception as e:
+            print(f"Erro no banco: {e}")
+            self.db.conn.rollback()
+            return None, "não foi possível concluir o pagamento"
 
     def assinar_clube(self, cpf, cod_clube):
         statement = """

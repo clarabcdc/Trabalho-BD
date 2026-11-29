@@ -371,3 +371,15 @@
     transform: none;
   }
 }
+
+/* Mini-planos da home agora são links para a aba de assinaturas */
+a.mini-plan { color: inherit; cursor: pointer; }
+.mini-plan::after {
+  content: "→";
+  position: absolute;
+  right: 1.2rem;
+  bottom: 0.9rem;
+  opacity: 0;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.mini-plan:hover::after { opacity: 0.8; transform: translateX(3px); }
