@@ -235,7 +235,7 @@ async function carregarResumoAssinaturas() {
       return { plano, ativos, chave };
     })
 
-    
+
     .sort((a, b) => niveis.indexOf(a.chave) - niveis.indexOf(b.chave))
     .map((item) => `
       <article class="plan ${CARD_POR_CLUBE[item.chave]} plan--${item.chave}">
@@ -257,12 +257,12 @@ function iniciarFiltroFilmesCartaz(user) {
   const statusEl = document.getElementById('cartaz-status');
   const gridEl = document.getElementById('lista-filmes-cartaz');
 
-  const hoje = new Date();
-  const daqui7Dias = new Date();
-  daqui7Dias.setDate(hoje.getDate() + 7);
+  const inicioPadrao = new Date(2026, 10, 28); 
+  const fimPadrao = new Date(2026, 10, 28);
+  fimPadrao.setDate(fimPadrao.getDate() + 7); 
 
-  inputInicio.value = formatarDataISO(hoje);
-  inputFim.value = formatarDataISO(daqui7Dias);
+  inputInicio.value = formatarDataISO(inicioPadrao);
+  inputFim.value = formatarDataISO(fimPadrao);
 
   async function carregarDadosPeriodo() {
     const dataInicio = inputInicio.value;
