@@ -47,6 +47,10 @@ class FuncionarioDatabase():
                 "INSERT INTO funcionario (cpf, funcao, id_cinema) VALUES (%s, %s, %s)",
                 (cpf, funcao, id_cinema),
             )
+            cur.execute(
+                "INSERT INTO usuario (cpf, senha) VALUES (%s, 0)",
+                (cpf,),
+            )
             self.db.conn.commit()
             return True
         except Exception as e:

@@ -1,23 +1,31 @@
+import os
 from typing import Any
 
 import psycopg2
 from psycopg2.extras import DictCursor
-from flask import Flask, jsonify
+
 
 class DatabaseManager:
-    "Classe de Gerenciamento do database"
+    "Classe de Gerenciamento do database para PostgreSQL local"
 
     def __init__(self) -> None:
-        self.database_url = "postgresql://mundo_cinema_user:0oiXcZ0cYnmMZPgUTNkfMeM7xixldKBM@dpg-dc50i856e07s738v23f0-a.oregon-postgres.render.com/mundo_cinema"
+        self.local_config = {
+            "host": os.getenv("LOCAL_DB_HOST", "localhost"),
+            "port": int(os.getenv("LOCAL_DB_PORT", "5432")),
+            "dbname": os.getenv("LOCAL_DB_NAME", "mundo_cinema2"),  # NOME DO BANCO
+            "user": os.getenv("LOCAL_DB_USER", "postgres"),        # SENHA USUARIO PADRAO
+            "password": os.getenv("LOCAL_DB_PASSWORD", "senha"),   # SENHA DO SEU LOCALHOST
+        }
         self._connect()
 
     def _connect(self) -> None:
-        self.conn = psycopg2.connect(self.database_url)
+        self.conn = psycopg2.connect(**self.local_config)
         self.cursor = self.conn.cursor(cursor_factory=DictCursor)
+        print("Conectado ao banco de dados local (PostgreSQL).")
 
     def _ensure_connection(self) -> None:
-        """Reconecta automaticamente caso o Render tenha derrubado a conexo por ociosidade."""
-        if self.conn.closed != 0:
+        """Reconecta automaticamente caso a conexão tenha caído."""
+        if not hasattr(self, "conn") or self.conn is None or self.conn.closed != 0:
             self._connect()
 
     def execute_statement(self, statement: str, params: tuple | None = None) -> bool:
@@ -29,17 +37,19 @@ class DatabaseManager:
             return True
         except Exception as e:
             print(f"Erro no banco: {e}")
-            if self.conn.closed == 0:
+            if hasattr(self, "conn") and self.conn and self.conn.closed == 0:
                 self.conn.rollback()
             return False
 
     def buscar(self, statement: str) -> list:
         "Usado para Buscar Tuplas"
         try:
+            self._ensure_connection()
             self.cursor.execute(statement)
             return self.cursor.fetchall()
-        except:
-            self.conn.rollback()
+        except Exception:
+            if hasattr(self, "conn") and self.conn and self.conn.closed == 0:
+                self.conn.rollback()
             return []
 
     def execute_select_all(self, query: str, params: tuple | None = None) -> list[dict[str, Any]]:

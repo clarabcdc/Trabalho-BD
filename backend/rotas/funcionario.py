@@ -18,14 +18,20 @@ def get_funcionarios():
 
 @funcionario_blueprint.route("/funcionario", methods=["POST"])
 def post_funcionario():
-    # Recebe os dados do novo funcionário enviados no corpo da requisição em JSON
-    dados = request.get_json()
+    dados = request.get_json(silent=True) or {}
+    cpf = dados.get("cpf")
+    nome = dados.get("nome")
+    email = dados.get("email")
+    funcao = dados.get("funcao")
+    id_cinema = dados.get("id_cinema")
+
+    if not all([cpf, nome, email, funcao, id_cinema]):
+        return jsonify("erro: cpf, nome, email, funcao e id_cinema são obrigatórios"), 400
+
     ok = FuncionarioDatabase().post_funcionario(
-        dados.get("cpf"), dados.get("nome"), dados.get("email"),
-        dados.get("funcao"), dados.get("id_cinema"),
+        cpf, nome, email, funcao, id_cinema
     )
 
-    # Falha se o CPF/e-mail já existir, se for cliente ou se o cinema não existir
     if not ok:
         return jsonify("erro: não foi possível cadastrar (CPF/e-mail já existe, é cliente ou cinema inválido)"), 400
     return jsonify("Funcionário cadastrado"), 201
