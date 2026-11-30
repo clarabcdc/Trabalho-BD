@@ -56,6 +56,7 @@ form.addEventListener('submit', async (evento) => {
     localStorage.setItem('bigscreen_user', JSON.stringify(usuario));
 
     if (usuario.tipo === 'gerente' || usuario.tipo === 'funcionario') {
+      sessionStorage.removeItem('bigscreen_redirect_after_login');
       window.location.href = '../funcionario/dashboard.html';
       return;
     }
@@ -63,7 +64,16 @@ form.addEventListener('submit', async (evento) => {
     // Se havia uma assinatura aguardando login, segue direto para o pagamento
     const destinoAssinatura = consumirRetornoAssinatura();
     if (destinoAssinatura) {
+      sessionStorage.removeItem('bigscreen_redirect_after_login');
       window.location.href = destinoAssinatura;
+      return;
+    }
+
+    // Se havia um redirecionamento pendente (ex.: seleção de assentos -> compra.html)
+    const destinoRedirecionamento = sessionStorage.getItem('bigscreen_redirect_after_login');
+    if (destinoRedirecionamento) {
+      sessionStorage.removeItem('bigscreen_redirect_after_login');
+      window.location.href = destinoRedirecionamento;
       return;
     }
 

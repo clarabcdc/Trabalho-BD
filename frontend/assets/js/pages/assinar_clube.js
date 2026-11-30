@@ -73,11 +73,59 @@ async function resolverCliente(usuario) {
 function obterPlanoSelecionado() {
   const param = new URLSearchParams(window.location.search).get('plano');
   const pendente = obterPlanoPendente();
-  const base = PLANOS_MAP[param] || pendente || PLANOS_MAP.basic;
+  const chave = param || pendente?.id || 'basic';
+  const base = PLANOS_MAP[chave] || PLANOS_MAP.basic;
   return {
-    ...PLANOS_MAP[base.id] || PLANOS_MAP.basic,
     ...base,
+    ...(pendente && pendente.id === base.id ? pendente : {}),
   };
+}
+
+async function sincronizarPlanoComBanco(plano) {
+  try {
+    const [clubesRes, mensalidadesRes] = await Promise.all([
+      apiGet('/clube').catch(() => []),
+      apiGet('/clube/mensalidade').catch(() => []),
+    ]);
+
+    const clubes = (Array.isArray(clubesRes) ? clubesRes : clubesRes?.clubes || []).map((c) =>
+      Array.isArray(c)
+        ? { cod: Number(c[0]), tipo: String(c[1] || '') }
+        : { cod: Number(c.cod ?? c.cod_clube), tipo: String(c.tipo || '') }
+    );
+
+    const clubeMatch =
+      clubes.find((c) => c.tipo.toLowerCase().includes(plano.id)) ||
+      clubes.find((c) => c.cod === Number(plano.cod));
+
+    if (!clubeMatch) return plano;
+
+    const codFinal = clubeMatch.cod;
+    const mensalidades = (
+      Array.isArray(mensalidadesRes) ? mensalidadesRes : mensalidadesRes?.mensalidades || []
+    )
+      .map((m) =>
+        Array.isArray(m)
+          ? { cod_clube: Number(m[0]), mes: Number(m[1]), ano: Number(m[2]), valor: Number(m[3]) }
+          : {
+              cod_clube: Number(m.cod_clube ?? m.cod),
+              mes: Number(m.mes),
+              ano: Number(m.ano),
+              valor: Number(m.valor),
+            }
+      )
+      .filter((m) => m.cod_clube === codFinal && !Number.isNaN(m.valor))
+      .sort((a, b) => b.ano - a.ano || b.mes - a.mes);
+
+    return {
+      ...plano,
+      cod: codFinal,
+      nome: clubeMatch.tipo || plano.nome,
+      valor: mensalidades[0]?.valor ?? plano.valor,
+    };
+  } catch {
+    return plano;
+  }
 }
 
 function renderizarResumo(plano) {
@@ -118,7 +166,8 @@ async function initAssinar() {
   }
 
   const cliente = await resolverCliente(logado);
-  const plano = obterPlanoSelecionado();
+  const planoInicial = obterPlanoSelecionado();
+  const plano = await sincronizarPlanoComBanco(planoInicial);
 
   document.getElementById('box-titular').innerHTML = `
     <div class="titular-item">

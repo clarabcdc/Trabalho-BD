@@ -1,7 +1,6 @@
 import {
   listarClubes,
   listarMensalidades,
-  mensalidadeDoClube,
   formatarPreco,
   escaparHtml,
   cancelarAssinatura,
@@ -20,6 +19,7 @@ const PLANOS = [
     cod: 1,
     tag: 'Essencial',
     nome: 'BIG BASIC',
+    descricao: 'Ideal para quem curte sessões regulares e vantagens essenciais.',
     surface: 'card-light',
     btn: 'btn--primary',
     valor: 19.9,
@@ -33,6 +33,7 @@ const PLANOS = [
     cod: 2,
     tag: 'Favorito',
     nome: 'BIG PLUS',
+    descricao: 'Mais benefícios no dia a dia com ingressos e combos inclusos.',
     surface: 'card-featured',
     btn: 'btn--light',
     ribbon: 'Mais Popular',
@@ -49,6 +50,7 @@ const PLANOS = [
     cod: 3,
     tag: 'Premium',
     nome: 'BIG VIP',
+    descricao: 'Experiência completa com acesso antecipado e máximos descontos.',
     surface: 'card-glass',
     btn: 'btn--gold',
     valor: 69.9,
@@ -63,28 +65,73 @@ const PLANOS = [
 const formatar = (v) =>
   Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-async function carregarValores() {
-  try {
-    const [clubes, mensalidades] = await Promise.all([
-      listarClubes(),
-      listarMensalidades(),
-    ]);
+function extrairValorMensalidade(mensalidades, clube) {
+  if (!Array.isArray(mensalidades) || mensalidades.length === 0) return null;
 
-    PLANOS.forEach((plano) => {
-      const clube = (clubes || []).find((c) =>
-        String(c.tipo || '').toLowerCase().includes(plano.id)
-      );
-      if (!clube) return;
-      plano.cod = clube.cod ?? plano.cod;
+  const codAlvo = Number(clube?.cod ?? clube?.cod_clube);
 
-      const mensal = mensalidadeDoClube(mensalidades || [], clube.cod);
-      if (mensal && mensal.valor != null) {
-        plano.valor = Number(mensal.valor);
+  const normalizadas = mensalidades
+    .map((m) => {
+      if (Array.isArray(m)) {
+        return {
+          cod_clube: Number(m[0]),
+          mes: Number(m[1]),
+          ano: Number(m[2]),
+          valor: Number(m[3]),
+        };
       }
-    });
-  } catch (erro) {
-    console.warn('Backend indisponível; usando valores padrão dos planos.', erro);
-  }
+      return {
+        cod_clube: Number(m.cod_clube ?? m.cod),
+        mes: Number(m.mes),
+        ano: Number(m.ano),
+        valor: Number(m.valor),
+      };
+    })
+    .filter((m) => m.cod_clube === codAlvo && !Number.isNaN(m.valor));
+
+  if (normalizadas.length === 0) return null;
+
+  normalizadas.sort((a, b) => (b.ano - a.ano) || (b.mes - a.mes));
+  return normalizadas[0].valor;
+}
+
+async function carregarValores() {
+  const [clubesRes, mensalidadesRes] = await Promise.all([
+    listarClubes(),
+    listarMensalidades(),
+  ]);
+
+  const clubes = Array.isArray(clubesRes) ? clubesRes : (clubesRes?.clubes || []);
+  const mensalidades = Array.isArray(mensalidadesRes)
+    ? mensalidadesRes
+    : (mensalidadesRes?.mensalidades || []);
+
+  const clubesNorm = clubes.map((c) =>
+    Array.isArray(c)
+      ? { cod: Number(c[0]), tipo: String(c[1] || '') }
+      : { cod: Number(c.cod ?? c.cod_clube), tipo: String(c.tipo || '') }
+  );
+
+  PLANOS.forEach((plano, idx) => {
+    const tipoPlano = plano.nome.toLowerCase();
+    const clubeEncontrado =
+      clubesNorm.find((c) => c.tipo.toLowerCase().includes(plano.id)) ||
+      clubesNorm.find((c) => c.tipo.toLowerCase().includes(tipoPlano)) ||
+      clubesNorm.find((c) => c.cod === Number(plano.cod)) ||
+      clubesNorm[idx];
+
+    if (!clubeEncontrado) return;
+
+    plano.cod = clubeEncontrado.cod;
+    if (clubeEncontrado.tipo) {
+      plano.nome = clubeEncontrado.tipo;
+    }
+
+    const valorBanco = extrairValorMensalidade(mensalidades, clubeEncontrado);
+    if (valorBanco !== null) {
+      plano.valor = valorBanco;
+    }
+  });
 }
 
 function renderPlano(p) {
@@ -100,7 +147,7 @@ function renderPlano(p) {
         <span class="plan__value">${inteiro}<small style="font-size:.45em">,${centavos}</small></span>
         <span class="plan__period">/mês</span>
       </div>
-      <p class="plan__desc">${escaparHtml(p.descricao)}</p>
+      <p class="plan__desc">${escaparHtml(p.descricao || '')}</p>
 
       <div class="plan__divider"></div>
       <ul class="plan__perks">
@@ -200,8 +247,6 @@ function renderizarVisaoAssinante(assinatura, mostrarPlanos = false) {
   });
 }
 
-
-
 function assinar(idPlano) {
   const userAtual = JSON.parse(localStorage.getItem('bigscreen_user') || 'null');
   if (
@@ -227,11 +272,25 @@ function assinar(idPlano) {
   window.location.href = `./assinar_clube.html?plano=${idPlano}`;
 }
 
+function irParaPlanoDoHash() {
+  const hash = window.location.hash;
+  if (!hash || hash.length < 2) return;
+  const alvo = document.querySelector(hash);
+  if (alvo) {
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
 export async function initClube() {
   const grid = document.getElementById('plans-grid');
   if (!grid) return;
 
-  await carregarValores();
+  try {
+    await carregarValores();
+  } catch (erro) {
+    console.error('Erro ao carregar valores dos clubes no banco:', erro);
+  }
+
   grid.innerHTML = PLANOS.map(renderPlano).join('');
 
   renderizarVisaoAssinante(obterAssinaturaAtiva(), false);

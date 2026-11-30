@@ -5,9 +5,9 @@ import { apiGet } from '../services/api.js';
 const API_URL = 'http://localhost:8000';
 
 const CATEGORIAS_INGRESSO = [
-  { id: 'Inteira', nome: 'Inteira', preco: 40.00},
-  { id: 'Meia', nome: 'Meia Entrada', preco: 20.00},
-  { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00}
+  { id: 'Inteira', nome: 'Inteira', preco: 40.00 },
+  { id: 'Meia', nome: 'Meia Entrada', preco: 20.00 },
+  { id: 'Clube Big Screen', nome: 'Clube Big Screen (30% OFF)', preco: 28.00 }
 ];
 
 const paramsUrl = new URLSearchParams(window.location.search);
@@ -52,6 +52,7 @@ let salasCache = [];
 let produtosBomboniere = [];
 let pedidosCheckout = [];
 let indicesProdutosAvulsosCarrinho = [];
+let clienteTemClube = false;
 const quantidadesBomboniere = new Map();
 
 /* =========================================
@@ -176,7 +177,7 @@ function inicializarEstadoUnificado() {
 }
 
 /* =========================================
-   HELPERS DE USUÁRIO, FORMATAÇÃO E API
+   HELPERS DE USUÁRIO, CLUBE, FORMATAÇÃO E API
    ========================================= */
 function obterUsuarioLogado() {
   const clienteAtendimento = JSON.parse(sessionStorage.getItem('bigscreen_cliente_atendimento') || 'null');
@@ -197,6 +198,55 @@ function obterUsuarioLogado() {
     }
   }
   return null;
+}
+
+function obterCategoriasDisponiveis() {
+  if (clienteTemClube) {
+    return CATEGORIAS_INGRESSO;
+  }
+  return CATEGORIAS_INGRESSO.filter((cat) => cat.id !== 'Clube Big Screen');
+}
+
+async function verificarAssinaturaClube(usuarioRaw) {
+  let email = (usuarioRaw?.email || '').trim();
+
+  // Fallback caso o objeto logado tenha apenas CPF (ex.: atendimento no balcão)
+  if (!email && usuarioRaw) {
+    try {
+      const cpfResolvido = await resolverCpfClienteLogado(usuarioRaw);
+      if (cpfResolvido) {
+        const resClientes = await apiGet('/cliente').catch(() => []);
+        const clientes = normalizarLista(resClientes, 'clientes').map((c) =>
+          Array.isArray(c) ? { cpf: c[0], nome: c[1], email: c[2] } : c
+        );
+        const clienteEncontrado = clientes.find(
+          (c) => String(c.cpf || '').trim() === cpfResolvido
+        );
+        email = (clienteEncontrado?.email || '').trim();
+      }
+    } catch {
+      // ignora falha no fallback
+    }
+  }
+
+  if (!email) {
+    clienteTemClube = false;
+    return false;
+  }
+
+  try {
+    const res = await apiGet(`/meus_pedidos?email=${encodeURIComponent(email)}`);
+    const assinatura = res?.assinatura;
+
+    clienteTemClube = Boolean(
+      assinatura &&
+      String(assinatura.status_assinatura || '').toLowerCase() === 'ativo'
+    );
+  } catch {
+    clienteTemClube = false;
+  }
+
+  return clienteTemClube;
 }
 
 async function resolverCpfClienteLogado(usuarioRaw) {
@@ -283,6 +333,45 @@ async function postJson(endpoint, body) {
 async function inicializar() {
   inicializarEstadoUnificado();
 
+  const apenasBomboniere = pedidosCheckout.length === 0;
+  const usuarioLogado = obterUsuarioLogado();
+
+  // Obriga o login antes de exibir a seleção de tipos de ingresso
+  if (!apenasBomboniere && !usuarioLogado) {
+    if (veioDoCarrinho) {
+      sessionStorage.setItem('bigscreen_redirect_after_login', '../cliente/compra.html?origem=carrinho');
+    } else if (pedidosCheckout[0]) {
+      sessionStorage.setItem(
+        'bigscreen_selecao',
+        JSON.stringify({
+          sessao: pedidosCheckout[0].sessao,
+          assentos: pedidosCheckout[0].ingressos.map((i) => i.numero_assento),
+          ingressosEscolhidos: pedidosCheckout[0].ingressos,
+          quantidadesBomboniere: Array.from(quantidadesBomboniere.entries())
+        })
+      );
+      sessionStorage.setItem('bigscreen_redirect_after_login', '../cliente/compra.html');
+    }
+    window.location.href = '../auth/login.html';
+    return;
+  }
+
+  if (usuarioLogado) {
+    await verificarAssinaturaClube(usuarioLogado);
+  }
+
+  // Garante que nenhum ingresso fique com 'Clube Big Screen' se o cliente não tiver assinatura ativa
+  if (!clienteTemClube) {
+    pedidosCheckout.forEach((ped) => {
+      ped.ingressos.forEach((ing) => {
+        if (ing.categoria === 'Clube Big Screen') {
+          ing.categoria = 'Inteira';
+          ing.preco = 40.00;
+        }
+      });
+    });
+  }
+
   if (veioDoCarrinho) {
     const btnAddCarrinho = document.getElementById('btn-add-carrinho');
     if (btnAddCarrinho) btnAddCarrinho.style.display = 'none';
@@ -333,8 +422,6 @@ async function inicializar() {
     renderizarEtapaIngressos();
     renderizarEtapaBomboniere();
     atualizarResumo();
-
-    const apenasBomboniere = pedidosCheckout.length === 0;
 
     if (apenasBomboniere || selecaoSalva?.retornarParaPagamento || checkoutCarrinho?.retornarParaPagamento) {
       irParaEtapa(3);
@@ -425,7 +512,7 @@ function atualizarStatusLoginPagamento() {
     `;
 
     document.getElementById('btn-ir-login')?.addEventListener('click', salvarEstadoEIrParaLogin);
-  } 
+  }
 }
 
 function salvarEstadoEIrParaLogin() {
@@ -470,6 +557,8 @@ function renderizarEtapaIngressos() {
     return;
   }
 
+  const categoriasDisponiveis = obterCategoriasDisponiveis();
+
   pedidosCheckout.forEach((pedido, pedIdx) => {
     if (pedidosCheckout.length > 1) {
       const tituloSessao = document.createElement('div');
@@ -483,13 +572,14 @@ function renderizarEtapaIngressos() {
       const card = document.createElement('div');
       card.className = 'ingresso-item-card';
 
-      const optionsHtml = CATEGORIAS_INGRESSO.map(
-        (cat) =>
-          `<option value="${cat.id}" ${item.categoria === cat.id ? 'selected' : ''}>
-            ${cat.nome}
-          </option>`
-      ).join('');
-
+      const optionsHtml = categoriasDisponiveis
+        .map(
+          (cat) =>
+            `<option value="${cat.id}" ${item.categoria === cat.id ? 'selected' : ''}>
+              ${cat.nome}
+            </option>`
+        )
+        .join('');
 
       card.innerHTML = `
         <div class="ingresso-item__assento">
@@ -508,11 +598,11 @@ function renderizarEtapaIngressos() {
 
       const selectEl = card.querySelector('.select-categoria');
       selectEl.addEventListener('change', (e) => {
-        const novaCat = CATEGORIAS_INGRESSO.find((c) => c.id === e.target.value);
+        const novaCat = categoriasDisponiveis.find((c) => c.id === e.target.value);
+        if (!novaCat) return;
         pedidosCheckout[pedIdx].ingressos[ingIdx].categoria = novaCat.id;
         pedidosCheckout[pedIdx].ingressos[ingIdx].preco = Number(novaCat.preco);
 
-        
         card.querySelector('.ingresso-item__preco').textContent = formatarMoeda(novaCat.preco);
         atualizarResumo();
       });
@@ -674,8 +764,6 @@ function irParaEtapa(novaEtapa) {
     p.classList.toggle('ativa', idx + 1 === etapaAtual);
   });
 
-
-
   const btnProximo = document.getElementById('btn-proximo');
 
   if (etapaAtual === 1) {
@@ -688,7 +776,6 @@ function irParaEtapa(novaEtapa) {
     btnProximo.textContent = usuario ? 'Confirmar e Pagar' : 'Fazer Login para Pagar';
   }
 }
-
 
 document.getElementById('btn-voltar').addEventListener('click', () => {
   if (etapaAtual > 1 && pedidosCheckout.length > 0) {
