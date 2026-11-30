@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscar Cliente | Big Screen</title>
+
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+
+  <style>
+    :root {
+      --lounge-bg: radial-gradient(circle at 15% 10%, rgba(229, 169, 26, 0.08), transparent 40%),
+                   radial-gradient(circle at 88% 20%, rgba(14, 116, 144, 0.14), transparent 45%),
+                   linear-gradient(180deg, rgba(15, 18, 24, 0.92), rgba(10, 12, 16, 0.98));
+      --lounge-surface: rgba(20, 24, 32, 0.78);
+      --lounge-surface-elevated: rgba(28, 34, 46, 0.86);
+      --lounge-border: rgba(255, 255, 255, 0.09);
+      --lounge-amber: #e5a91a;
+      --lounge-amber-soft: rgba(229, 169, 26, 0.14);
+      --lounge-teal: #22d3ee;
+    }
+
+    body {
+      background-image: var(--lounge-bg);
+      background-attachment: fixed;
+    }
+
+    .busca-page {
+      padding: 2.5rem 0 4.5rem;
+    }
+
+    .busca-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--lounge-border);
+    }
+
+    .busca-header__eyebrow {
+      display: inline-block;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lounge-amber);
+      margin-bottom: 0.35rem;
+    }
+
+    .busca-header__titulo {
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .busca-box {
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      background: var(--lounge-surface);
+      border: 1px solid var(--lounge-border);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(14px);
+    }
+
+    .busca-form {
+      display: grid;
+      grid-template-columns: 170px 1fr auto;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .busca-campo,
+    .busca-select {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-sm);
+      background-color: rgba(11, 14, 20, 0.85);
+      border: 1px solid var(--lounge-border);
+      color: var(--text-primary);
+      font-size: var(--fs-sm);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .busca-campo:focus,
+    .busca-select:focus {
+      outline: none;
+      border-color: var(--lounge-amber);
+      box-shadow: 0 0 0 3px rgba(229, 169, 26, 0.14);
+    }
+
+    .resultados-lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .cliente-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--lounge-surface-elevated);
+      border: 1px solid var(--lounge-border);
+      color: var(--text-secondary);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+    }
+
+    .cliente-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--text-primary);
+    }
+
+    .cliente-chip--ativo {
+      border-color: rgba(229, 169, 26, 0.65);
+      background: linear-gradient(135deg, rgba(229, 169, 26, 0.2), rgba(34, 211, 238, 0.1));
+      color: var(--text-primary);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .cliente-painel {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .cliente-painel--visivel {
+      display: flex;
+    }
+
+    .topo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .bloco-card {
+      padding: 1.5rem;
+      background: var(--lounge-surface);
+      border: 1px solid var(--lounge-border);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(14px);
+    }
+
+    .bloco-card--assinatura {
+      background:
+        radial-gradient(circle at 95% 12%, rgba(229, 169, 26, 0.16), transparent 52%),
+        radial-gradient(circle at 8% 92%, rgba(34, 211, 238, 0.1), transparent 55%),
+        var(--lounge-surface);
+      border-color: rgba(229, 169, 26, 0.28);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    @keyframes shakeErro {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .bloco-card--erro {
+      border-color: rgba(239, 68, 68, 0.85) !important;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(239, 68, 68, 0.22), transparent 55%),
+        rgba(127, 29, 29, 0.22) !important;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 14px 30px rgba(127, 29, 29, 0.35);
+      animation: shakeErro 0.42s ease;
+    }
+
+    .assinatura-alerta {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.72rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .assinatura-alerta--visivel {
+      display: block;
+    }
+
+    .assinatura-alerta--erro {
+      background-color: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      animation: shakeErro 0.42s ease;
+    }
+
+    .assinatura-alerta--sucesso {
+      background-color: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86efac;
+    }
+
+    .bloco-card__topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .bloco-card__titulo {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .perfil-dados {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.95rem;
+      margin-top: 0.5rem;
+    }
+
+    .dado-item__label {
+      display: block;
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .dado-item__valor {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      background-color: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-badge--ativo {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .status-badge--inativo {
+      background-color: var(--lounge-amber-soft);
+      color: var(--lounge-amber);
+      border: 1px solid rgba(229, 169, 26, 0.32);
+    }
+
+    .qtd-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      background-color: var(--lounge-amber-soft);
+      color: var(--lounge-amber);
+      border: 1px solid rgba(229, 169, 26, 0.35);
+      margin-right: 0.45rem;
+    }
+
+    .assinatura-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.65rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--lounge-border);
+      align-items: center;
+    }
+
+    .assinatura-acoes-rodape {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.85rem;
+    }
+
+    .lista-itens {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .item-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--lounge-surface-elevated);
+      border: 1px solid var(--lounge-border);
+      border-left: 3px solid rgba(229, 169, 26, 0.55);
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .item-linha:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      border-left-color: var(--lounge-amber);
+    }
+
+    .item-linha__titulo {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .item-linha__sub {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      margin-top: 0.28rem;
+    }
+
+    .item-linha__acoes {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .preco-destaque {
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      color: var(--lounge-amber);
+      white-space: nowrap;
+    }
+
+    .btn-perigo {
+      background-color: rgba(185, 28, 28, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      color: #fca5a5;
+    }
+
+    .btn-perigo:hover:not(:disabled) {
+      background-color: var(--brand-red);
+      border-color: var(--brand-red-active);
+      color: var(--text-primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .feedback-msg {
+      margin-top: 0.75rem;
+      font-size: var(--fs-sm);
+      color: var(--lounge-amber);
+      min-height: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .busca-form,
+      .topo-grid,
+      .assinatura-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="busca-page container">
+    <header class="busca-header">
+      <div>
+        <span class="busca-header__eyebrow">Central de Atendimento · Big Screen</span>
+        <h1 class="busca-header__titulo">Atendimento ao Cliente</h1>
+        <p class="text-muted">
+          Consulte clientes por nome ou CPF para gerir planos do clube, ingressos e bomboniere.
+        </p>
+      </div>
+      <a href="./dashboard.html" class="btn btn--outline btn--sm">← Voltar ao Dashboard</a>
+    </header>
+
+    <!-- BARRA DE PESQUISA -->
+    <section class="busca-box" aria-label="Pesquisar cliente">
+      <form id="form-busca-cliente" class="busca-form">
+        <select id="tipo-busca" class="busca-select" aria-label="Tipo de busca">
+          <option value="nome">Nome</option>
+          <option value="cpf">CPF</option>
+        </select>
+
+        <input
+          type="text"
+          id="termo-busca"
+          class="busca-campo"
+          placeholder="Digite o nome ou CPF do cliente..."
+          autocomplete="off"
+        />
+
+        <button type="submit" class="btn btn--primary">Buscar</button>
+      </form>
+
+      <div id="feedback-busca" class="feedback-msg"></div>
+      <div id="resultados-clientes" class="resultados-lista"></div>
+    </section>
+
+    <!-- PAINEL DO CLIENTE SELECIONADO -->
+    <section id="painel-cliente" class="cliente-painel" aria-live="polite">
+      <div class="topo-grid">
+        <!-- PERFIL DO CLIENTE -->
+        <article class="bloco-card">
+          <div class="bloco-card__topo">
+            <h2 class="bloco-card__titulo">Perfil do Cliente</h2>
+            <span class="status-badge">Titular</span>
+          </div>
+
+          <div class="perfil-dados">
+            <div>
+              <span class="dado-item__label">Nome</span>
+              <span id="cliente-nome" class="dado-item__valor">-</span>
+            </div>
+            <div>
+              <span class="dado-item__label">CPF</span>
+              <span id="cliente-cpf" class="dado-item__valor">-</span>
+            </div>
+            <div>
+              <span class="dado-item__label">E-mail</span>
+              <span id="cliente-email" class="dado-item__valor">-</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- ASSINATURA / PLANO -->
+        <article id="card-assinatura" class="bloco-card bloco-card--assinatura">
+          <div class="bloco-card__topo">
+            <h2 class="bloco-card__titulo">Assinatura do Clube</h2>
+            <span id="assinatura-status" class="status-badge">Sem assinatura</span>
+          </div>
+
+          <div class="perfil-dados">
+            <div>
+              <span class="dado-item__label">Plano Atual</span>
+              <span id="assinatura-plano" class="dado-item__valor">Nenhum</span>
+            </div>
+            <div>
+              <span class="dado-item__label">Desde</span>
+              <span id="assinatura-data" class="dado-item__valor">-</span>
+            </div>
+          </div>
+
+          <form id="form-assinatura-cliente" class="assinatura-form">
+            <select id="select-plano-clube" class="busca-select" aria-label="Selecionar plano do clube">
+              <option value="">Escolha um plano...</option>
+            </select>
+
+            <select id="select-forma-pagamento" class="busca-select" aria-label="Forma de pagamento">
+              <option value="PIX">PIX</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+
+            <button type="submit" id="btn-salvar-assinatura" class="btn btn--primary btn--sm">
+              Adicionar Plano
+            </button>
+          </form>
+
+          <div id="feedback-assinatura" class="assinatura-alerta" role="alert"></div>
+
+          <div class="assinatura-acoes-rodape">
+            <button type="button" id="btn-cancelar-assinatura" class="btn btn--sm btn-perigo" disabled>
+              Cancelar Plano
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- INGRESSOS DO CLIENTE -->
+      <article class="bloco-card">
+        <div class="bloco-card__topo">
+          <h2 class="bloco-card__titulo">Ingressos do Cliente</h2>
+          <span id="contador-ingressos" class="status-badge">0</span>
+        </div>
+        <div id="lista-ingressos-cliente" class="lista-itens">
+          <p class="text-muted">Nenhum ingresso carregado.</p>
+        </div>
+      </article>
+
+      <!-- PRODUTOS / PEDIDOS JÁ COMPRADOS -->
+      <article class="bloco-card">
+        <div class="bloco-card__topo">
+          <h2 class="bloco-card__titulo">Produtos / Pedidos Comprados</h2>
+          <span id="contador-pedidos-comprados" class="status-badge">0</span>
+        </div>
+        <div id="lista-produtos-comprados" class="lista-itens">
+          <p class="text-muted">Nenhum produto comprado encontrado.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import { renderNavbar } from '../../assets/js/components/navBar.js';
+    renderNavbar({ activePage: 'dashboard', basePath: '../..' });
+  </script>
+
+  <script type="module" src="../../assets/js/services/buscar_cliente.js"></script>
+</body>
+</html>
