@@ -12,9 +12,9 @@ class DatabaseManager:
         self.local_config = {
             "host": os.getenv("LOCAL_DB_HOST", "localhost"),
             "port": int(os.getenv("LOCAL_DB_PORT", "5432")),
-            "dbname": os.getenv("LOCAL_DB_NAME", "Trabalho BD"),  # NOME DO BANCO
+            "dbname": os.getenv("LOCAL_DB_NAME", "mundo_cinema"),  # NOME DO BANCO
             "user": os.getenv("LOCAL_DB_USER", "postgres"),        # SENHA USUARIO PADRAO
-            "password": os.getenv("LOCAL_DB_PASSWORD", "Power!00"),   # SENHA DO SEU LOCALHOST
+            "password": os.getenv("LOCAL_DB_PASSWORD", "123456"),   # SENHA DO SEU LOCALHOST
         }
         self._connect()
 
