@@ -1,124 +1,61 @@
-Criação do banco (até agora):
+# Big Screen — Sistema de Gestão de Rede de Cinemas
 
-CREATE DATABASE IF NOT EXISTS cinema_db;
-USE cinema_db;
+Aplicação web para gestão de vendas de ingressos, bomboniere, clube de assinaturas, programação de sessões e administração de filiais.
 
-CREATE TABLE filme (
-    ID_filme INT PRIMARY KEY AUTO_INCREMENT,
-    Titulo VARCHAR(150) NOT NULL,
-    Genero VARCHAR(100) NOT NULL,
-    Classificacao VARCHAR(10) NOT NULL,
-    Ano INT NOT NULL,
-    Duracao VARCHAR(20) NOT NULL,
-    Sinopse TEXT NOT NULL,
-    Poster VARCHAR(255) NOT NULL,
-    Audio VARCHAR(50) NOT NULL,
-    Legenda VARCHAR(50)
-);
+---
 
-INSERT INTO filme (Titulo, Genero, Classificacao, Ano, Duracao, Sinopse, Poster, Audio, Legenda) VALUES
-(
-    'Jogos Vorazes: Amanhecer na Ceifa',
-    'Ação/Aventura',
-    '16+',
-    2026,
-    '2h 38m',
-    'Na manhã da colheita dos 50º Jogos Vorazes, o medo toma conta dos distritos de Panem. Neste ano, em homenagem ao Massacre Quaternário, o dobro de tributos será arrancado de seus lares, incluindo o jovem Haymitch Abernathy.',
-    'posters/jogos_vorazes_amanhecer_na_ceifa.jpg',
-    'Inglês',
-    'Português'
-),
-(
-    'Vingadores: Ultimato',
-    'Ação/Ficção Científica',
-    '12+',
-    2019,
-    '3h 01m',
-    'Após Thanos eliminar metade das criaturas vivas, os Vingadores restantes precisam lidar com a perda de amigos e entes queridos e encontrar uma maneira de reverter o estalo em uma batalha final.',
-    'posters/vingadores_ultimato.jpg',
-    'Inglês',
-    'Português'
-),
-(
-    'Se Beber, Não Case!',
-    'Comédia',
-    '16+',
-    2009,
-    '1h 40m',
-    'Dois dias antes de seu casamento, Doug e três amigos vão de carro até Las Vegas para uma despedida de solteiro inesquecível. Na manhã seguinte, eles acordam sem lembrar de nada e percebem que o noivo desapareceu.',
-    'posters/se_beber_nao_case.jpg',
-    'Inglês',
-    'Português'
-),
-(
-    'Guerreiras Do K-POP',
-    'Animação/Ação/Musical',
-    '10+',
-    2025,
-    '1h 39m',
-    'Quando não estão lotando estádios, as superestrelas do K-pop Rumi, Mira e Zoey usam suas identidades secretas como caçadoras de demônios para proteger seus fãs de uma ameaça sobrenatural.',
-    'posters/guerreiras_do_kpop.jpg',
-    'Inglês',
-    'Português'
-),
-(
-    'Minha Melhor Amiga',
-    'Comédia/Drama',
-    '12+',
-    2015,
-    '1h 52m',
-    'Milly e Jess são melhores amigas desde a infância e sempre compartilharam tudo. A amizade das duas é colocada à prova quando Jess engravida e Milly descobre que está com uma doença grave.',
-    'posters/minha_melhor_amiga.jpg',
-    'Português',
-    NULL
-),
-(
-    'Entre Facas e Segredos',
-    'Mistério/Comédia/Crime',
-    '14+',
-    2019,
-    '2h 10m',
-    'Quando o renomado romancista policial Harlan Thrombey é encontrado morto em sua propriedade logo após seu aniversário de 85 anos, o inquisitivo detetive Benoit Blanc é misteriosamente recrutado para investigar.',
-    'posters/entre_facas_e_segredos.jpg',
-    'Inglês',
-    'Português'
-),
-(
-    'O Jogo da Imitação',
-    'Drama/Suspense/Biografia',
-    '12+',
-    2014,
-    '1h 54m',
-    'Durante a Segunda Guerra Mundial, o matemático britânico Alan Turing tenta quebrar o código Enigma alemão com a ajuda de outros criptógrafos enquanto lida com conflitos pessoais.',
-    'posters/o_jogo_da_imitacao.jpg',
-    'Inglês',
-    'Português'
-);
+## Requisitos
 
+* **Python** 3.10 ou superior
+* **PostgreSQL** 14 ou superior (rodando localmente)
+* **Gerenciador de pacotes `pip`**
+* **Servidor local para o front-end** (extensão *Live Server* do VS Code ou Python `http.server`)
 
-CREATE TABLE cinema( 
-	ID_cinema SERIAL PRIMARY KEY,
-	Localizacao VARCHAR(100) NOT NULL
-);
+---
 
+## Preparação de Ambiente
 
-INSERT INTO cinema (localizacao)
-VALUES
-    ('Avenida Paulista - São Paulo/SP'),
-    ('Rua XV de Novembro - Curitiba/PR'),
-	('Alameda Rio Negro - Barueri/SP'),
-	('Rua Domingos Agostim - Tatuapé/SP'),
-    ('Avenida Beira-Mar - Fortaleza/CE');
+### 1. Configurar o Banco de Dados
+1. Crie um banco de dados no PostgreSQL (ex.: `bigscreen`).
+2. Execute os scripts SQL de criação das tabelas (`banco.sql`) e povoamento inicial (`insercoes.sql`) disponíveis na pasta do projeto.
+3. Verifique as credenciais de conexão no arquivo `servicos/database/conector.py` (ou no arquivo `.env`, caso utilize variáveis de ambiente).
 
+### 2. Configurar o Back-end (Flask)
+Acesse a pasta do back-end, crie e ative um ambiente virtual e instale as dependências:
 
-CREATE TABLE sala(
-	id_sala INT PRIMARY KEY,
-	num_assentos INT NOT NULL,
-	formato_exibicao VARCHAR(10),
-	id_cinema INT NOT NULL,
-	FOREIGN KEY(id_cinema) REFERENCES cinema(id_cinema)
-);
+**Windows:**
+```bash
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-INSERT INTO sala (num_assentos, formato_exibicao, id_cinema)
-VALUES (50, '3D', 1), (80, '2D', 2), (60, '2D', 3)
+**Linux / macOS:**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
 
+---
+
+## Como Executar a Aplicação
+
+### 1. Iniciar a API (Back-end)
+Com o ambiente virtual ativado e dentro da pasta backend, execute o servidor Flask:
+
+```bash
+python main.py
+```
+
+### 2. Iniciar o Front-end
+Abra a pasta `frontend` e sirva os arquivos estáticos por meio de um servidor HTTP local:
+
+* **Via VS Code:** Clique com o botão direito em `frontend/index.html` e selecione **Open with Live Server**.
+* **Via terminal:**
+  ```bash
+  cd frontend
+  python -m http.server 5500
+  ```
+
+Acesse no navegador: `http://localhost:5500` (ou a porta exibida pelo Live Server).
